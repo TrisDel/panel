@@ -1,0 +1,33 @@
+{
+  "id": "trek",
+  "name": "TREK",
+  "version": "4.1.1",
+  "category": "tools",
+  "summary": "Plan trips together: places on a map, a day-by-day plan, budgets, packing lists and a journal.",
+  "about": "TREK is a travel planner for you and the people you travel with: places on a map, each day's plan, bookings, budgets, packing lists and a journal, changed together as you go. Its first administrator is made here, with an email and a password, before its page opens to your network and VPN; TREK asks that administrator for a new password at the first sign-in. It looks up places, weather and public transport on services on the internet, so what you search for leaves your home. Reached over plain HTTP on your network and VPN, so signing in with a passkey is not available.",
+  "homepage": "https://github.com/liketrek/TREK",
+  "image": "docker.io/mauriceboe/trek",
+  "digest": "sha256:01d217fa047414b73e2132f7737703d7d39b1f468f670f804e801f5e327837f4",
+  "sizes": {"amd64": 443260000, "arm64": 434970000},
+  "dirs": [
+    {"name": "data", "at": "/app/data"},
+    {"name": "uploads", "at": "/app/uploads"}
+  ],
+  "folders": [],
+  "ports": [
+    {"name": "Its web page", "proto": "tcp", "port": 3000, "scope": "local", "web": true}
+  ],
+  "env": [
+    {"name": "NODE_ENV", "value": "production"},
+    {"name": "PORT", "value": "3000"},
+    {"name": "COOKIE_SECURE", "value": "false"},
+    {"name": "TRUST_PROXY", "value": "0"}
+  ],
+  "workdir": "/app/server",
+  "command": ["node", "--require", "tsconfig-paths/register", "dist/index.js"],
+  "first_env": ["ADMIN_EMAIL", "ADMIN_PASSWORD"],
+  "health": {"port": 3000, "path": "/api/health"},
+  "addon": "trek",
+  "first_run": true,
+  "memory_high": "50%"
+}

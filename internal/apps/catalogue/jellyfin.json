@@ -1,0 +1,29 @@
+{
+  "id": "jellyfin",
+  "name": "Jellyfin",
+  "version": "12.1",
+  "category": "media",
+  "summary": "Your films, series and music, for the TVs, phones and browsers on your network and the VPN.",
+  "about": "Jellyfin keeps a library of the films, series and music in a folder you choose, and plays them to its apps on phones, tablets and TVs, and in a browser. It sees the folder read-only: it cannot change or delete anything in it. Its administrator is made here, before its page opens to the network; from then on the panel shows what is playing, with pause and stop.",
+  "homepage": "https://jellyfin.org",
+  "image": "docker.io/jellyfin/jellyfin",
+  "digest": "sha256:78d3ea1207d1322471fcac39a614f004f2ccf7e878f95ab2977d752f07e4dd7e",
+  "sizes": {"amd64": 745371651, "arm64": 429448191},
+  "dirs": [
+    {"name": "config", "at": "/config"},
+    {"name": "cache", "at": "/cache"}
+  ],
+  "folders": [
+    {"id": "media", "label": "Your films, series and music", "default": "/srv/media", "at": "/media",
+     "hint": "In Jellyfin, add a library for /media."}
+  ],
+  "ports": [
+    {"name": "Its web page and apps", "proto": "tcp", "port": 8096, "scope": "local", "web": true},
+    {"name": "Found by its apps", "proto": "udp", "port": 7359, "scope": "local"}
+  ],
+  "health": {"port": 8096, "path": "/health"},
+  "addon": "jellyfin",
+  "first_run": true,
+  "memory_high": "75%",
+  "gpu": true
+}

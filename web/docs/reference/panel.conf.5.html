@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>panel.conf(5) — panel manual</title>
+<meta name="description" content="panel configuration file">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../../brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../brand/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../brand/apple-touch-icon.png">
+<link rel="stylesheet" href="../../docs/site.css">
+</head>
+<body class="docs">
+<header class="top"><a class="brand" href="../../docs/index.html" aria-label="panel"><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 -740 4591 940"><g fill="currentColor"><rect x="52.50" y="-647.50" width="1575.00" height="595.00" rx="297.50" fill="none" stroke="currentColor" stroke-width="105.00"/><circle cx="1330.00" cy="-350.00" r="175.00" fill="currentColor"/><path transform="translate(1940.00 0)" d="M335 -535Q405 -535 459.5 -500.0Q514 -465 546.0 -404.5Q578 -344 578 -264Q578 -184 546.0 -122.5Q514 -61 460.0 -26.0Q406 9 338 9Q300 9 266.0 -3.0Q232 -15 206.0 -34.5Q180 -54 163.5 -76.0Q147 -98 143 -117L170 -130V149Q170 171 155.5 185.5Q141 200 120 200Q98 200 84.0 185.5Q70 171 70 149V-477Q70 -498 84.0 -513.0Q98 -528 120 -528Q141 -528 155.5 -513.0Q170 -498 170 -477V-408L154 -417Q157 -436 173.0 -456.5Q189 -477 213.5 -495.0Q238 -513 269.5 -524.0Q301 -535 335 -535ZM324 -443Q276 -443 240.5 -419.5Q205 -396 185.0 -356.0Q165 -316 165 -264Q165 -213 185.0 -171.5Q205 -130 240.5 -106.5Q276 -83 324 -83Q371 -83 406.0 -106.5Q441 -130 461.5 -171.5Q482 -213 482 -264Q482 -315 461.5 -355.5Q441 -396 406.0 -419.5Q371 -443 324 -443Z M1117.0 -534Q1139.0 -534 1153.0 -519.5Q1167.0 -505 1167.0 -483V-51Q1167.0 -29 1153.0 -14.5Q1139.0 0 1117.0 0Q1096.0 0 1081.5 -14.5Q1067.0 -29 1067.0 -51V-123L1088.0 -120Q1088.0 -102 1073.5 -80.0Q1059.0 -58 1034.0 -37.5Q1009.0 -17 975.0 -3.5Q941.0 10 902.0 10Q833.0 10 778.0 -25.5Q723.0 -61 691.0 -123.0Q659.0 -185 659.0 -264Q659.0 -345 691.0 -406.5Q723.0 -468 777.5 -503.0Q832.0 -538 899.0 -538Q942.0 -538 978.5 -524.0Q1015.0 -510 1042.0 -488.0Q1069.0 -466 1083.5 -441.5Q1098.0 -417 1098.0 -395L1067.0 -392V-483Q1067.0 -504 1081.5 -519.0Q1096.0 -534 1117.0 -534ZM913.0 -82Q960.0 -82 996.0 -106.0Q1032.0 -130 1052.0 -171.5Q1072.0 -213 1072.0 -264Q1072.0 -316 1052.0 -357.0Q1032.0 -398 996.0 -422.0Q960.0 -446 913.0 -446Q867.0 -446 831.5 -422.0Q796.0 -398 775.5 -357.0Q755.0 -316 755.0 -264Q755.0 -213 775.5 -171.5Q796.0 -130 831.5 -106.0Q867.0 -82 913.0 -82Z M1573.0 -538Q1644.0 -538 1683.0 -508.5Q1722.0 -479 1737.5 -429.5Q1753.0 -380 1753.0 -319V-51Q1753.0 -29 1738.5 -14.5Q1724.0 0 1703.0 0Q1681.0 0 1667.0 -14.5Q1653.0 -29 1653.0 -51V-318Q1653.0 -354 1643.0 -382.5Q1633.0 -411 1608.5 -428.5Q1584.0 -446 1540.0 -446Q1499.0 -446 1468.0 -428.5Q1437.0 -411 1419.5 -382.5Q1402.0 -354 1402.0 -318V-51Q1402.0 -29 1387.5 -14.5Q1373.0 0 1352.0 0Q1330.0 0 1316.0 -14.5Q1302.0 -29 1302.0 -51V-475Q1302.0 -497 1316.0 -511.5Q1330.0 -526 1352.0 -526Q1373.0 -526 1387.5 -511.5Q1402.0 -497 1402.0 -475V-419L1384.0 -409Q1391.0 -431 1408.5 -453.5Q1426.0 -476 1451.0 -495.5Q1476.0 -515 1507.0 -526.5Q1538.0 -538 1573.0 -538Z M2132.0 10Q2049.0 10 1988.0 -24.5Q1927.0 -59 1893.5 -119.5Q1860.0 -180 1860.0 -258Q1860.0 -346 1895.5 -408.5Q1931.0 -471 1988.0 -504.5Q2045.0 -538 2109.0 -538Q2158.0 -538 2202.0 -518.5Q2246.0 -499 2280.5 -464.5Q2315.0 -430 2335.0 -383.5Q2355.0 -337 2356.0 -282Q2355.0 -262 2340.0 -249.0Q2325.0 -236 2305.0 -236H1916.0L1892.0 -321H2268.0L2249.0 -303V-328Q2247.0 -363 2226.0 -389.5Q2205.0 -416 2174.0 -430.5Q2143.0 -445 2109.0 -445Q2079.0 -445 2051.5 -435.5Q2024.0 -426 2002.5 -405.0Q1981.0 -384 1968.5 -349.5Q1956.0 -315 1956.0 -264Q1956.0 -209 1979.0 -168.0Q2002.0 -127 2041.0 -104.5Q2080.0 -82 2127.0 -82Q2164.0 -82 2188.0 -89.5Q2212.0 -97 2228.0 -108.0Q2244.0 -119 2256.0 -129Q2271.0 -138 2286.0 -138Q2304.0 -138 2316.0 -125.5Q2328.0 -113 2328.0 -96Q2328.0 -74 2306.0 -56Q2279.0 -30 2231.5 -10.0Q2184.0 10 2132.0 10Z M2572.0 -51Q2572.0 -29 2557.5 -14.5Q2543.0 0 2522.0 0Q2501.0 0 2486.5 -14.5Q2472.0 -29 2472.0 -51V-689Q2472.0 -711 2487.0 -725.5Q2502.0 -740 2523.0 -740Q2545.0 -740 2558.5 -725.5Q2572.0 -711 2572.0 -689Z"/></g></svg></a><nav class="toplinks" aria-label="Site"><a href="../../docs/index.html" aria-current="page">Manual</a><a href="../../" class="back">Back to the panel</a></nav></header>
+<div class="docgrid">
+<nav class="sidenav" id="contents" aria-label="Manual"><p class="navhead">Start</p><ul><li><a href="../index.html">The manual</a></li><li><a href="../getting-started.html">Getting started</a></li><li><a href="../install-raspberry-pi.html">Installing on a Raspberry Pi 4</a></li><li><a href="../install-nanopi-r5s.html">Installing on a NanoPi R5S</a></li><li><a href="../install-pc.html">Installing on a generic x86 PC</a></li><li><a href="../install-vm.html">Installing in a virtual machine</a></li><li><a href="../install-debian.html">Installing on Debian</a></li></ul><p class="navhead">Using panel</p><ul><li><a href="../the-interface.html">The pages</a></li><li><a href="../keeping-changes.html">Changes that wait to be kept</a></li><li><a href="../home.html">Home</a></li><li><a href="../household.html">Household</a></li><li><a href="../fleet.html">Your panels at a glance</a></li><li><a href="../notifications.html">Notifications</a></li></ul><p class="navhead">The network</p><ul><li><a href="../network.html">Network</a></li><li><a href="../firewall.html">Firewall</a></li><li><a href="../dns.html">DNS</a></li><li><a href="../dhcp.html">DHCP</a></li><li><a href="../wifi.html">Wi-Fi</a></li><li><a href="../access-points.html">Access points</a></li><li><a href="../wifi-speed.html">Wi-Fi speed</a></li><li><a href="../vpn.html">VPN</a></li></ul><p class="navhead">Storage and apps</p><ul><li><a href="../nas.html">NAS</a></li><li><a href="../self-hosted.html">Self-hosted</a></li></ul><p class="navhead">This machine</p><ul><li><a href="../status.html">Status</a></li><li><a href="../activity.html">Activity</a></li><li><a href="../accounts.html">Accounts</a></li><li><a href="../modules.html">Modules</a></li><li><a href="../maintenance.html">Maintenance</a></li><li><a href="../panels.html">Panels</a></li><li><a href="../relay.html">The relay</a></li></ul><p class="navhead">Reference</p><ul><li><a href="../reference/index.html">Reference</a></li><li><a href="../reference/panel-api.8.html">panel-api(8)</a></li><li><a href="../reference/panel-brokerd.8.html">panel-brokerd(8)</a></li><li><a href="../reference/panel-installd.8.html">panel-installd(8)</a></li><li><a href="../reference/panel-masterd.8.html">panel-masterd(8)</a></li><li><a href="../reference/panel-relay.8.html">panel-relay(8)</a></li><li><a href="../reference/panel.conf.5.html" aria-current="page">panel.conf(5)</a></li><li><a href="../reference/panelctl.1.html">panelctl(1)</a></li></ul></nav>
+<main class="doc"><article>
+<p class="crumb"><span>Reference</span><a class="jump" href="#contents">Every page</a></p>
+<h1>panel.conf(5)</h1>
+<p class="lede">panel configuration file</p>
+<h2 id="name">Name</h2>
+<p><strong>panel.conf</strong> — panel configuration file</p>
+<h2 id="description">Description</h2>
+<p><strong>panel.conf</strong> is read by <a href="panel-masterd.8.html">panel-masterd(8)</a> and by each process it starts. Every directive has a default, so a working configuration is short; the installed example sets only what a given machine is likely to differ on.</p>
+<p>Directives are one per line:</p>
+<pre><code>key = value</code></pre>
+<p>A ‘#’ begins a comment. Values are not quoted. Where a directive takes a list, the entries are separated by commas.</p>
+<h3 id="general">General</h3>
+<dl>
+<dt><code>db</code> <var>path</var></dt><dd>
+The panel database. Created if absent, and migrated in place at startup. Default <code class="path">/var/db/panel/panel.db</code>.
+</dd>
+<dt><code>module_dir</code> <var>path</var></dt><dd>
+Where installed modules are looked for. Each subdirectory containing a <code class="path">module.json</code> is a module. Default <code class="path">/usr/local/share/panel/modules</code>.
+</dd>
+<dt><code>web_dir</code> <var>path</var></dt><dd>
+The static interface, and the manual under <code class="path">docs/</code>. Default <code class="path">/usr/local/share/panel/web</code>.
+</dd>
+<dt><code>dev</code> <var>yes</var>| no</dt><dd>
+Relaxes production defaults and logs more. Not for a machine anyone else can reach. Default <var>no</var>.
+</dd>
+</dl>
+<h3 id="supervisor">Supervisor</h3>
+<dl>
+<dt><code>panel_user</code> <var>account</var></dt><dd>
+The account the API tier runs as, and the account given read access to the private key when <code>tls_self_signed</code> is set. Default <var>_panel</var>.
+</dd>
+<dt><code>panel_group</code> <var>group</var></dt><dd>
+The group of the module daemons' sockets and their directory, so <a href="panel-api.8.html">panel-api(8)</a> can reach them and the module daemons cannot reach each other. Default <var>_panel</var>.
+</dd>
+<dt><code>module_group</code> <var>group</var></dt><dd>
+The group of the broker's socket and of the directory it is in (since 1.147.0): each module daemon's own account (<var>_panel-</var><var>id</var>) is in it, and so is <code>panel_user</code>. The master makes the group, the accounts, and the memberships at every start. Default <var>_panel-mod</var>.
+</dd>
+<dt><code>dmi_tables</code> <var>path</var></dt><dd>
+The firmware's tables, which the master reads at start for the kind of memory a PC has (since 1.148.0), and passes to the System module. Default <code class="path">/sys/firmware/dmi/tables/DMI</code>.
+</dd>
+<dt><code>module_useradd</code> <var>command</var>, <code>module_groupadd</code> <var>command</var>, <code>module_usermod</code> <var>command</var></dt><dd>
+For tests: the tools the master makes the module accounts and their group with. Defaults <code class="path">/usr/sbin/useradd</code>, <code class="path">/usr/sbin/groupadd</code> and <code class="path">/usr/sbin/usermod</code>.
+</dd>
+<dt><code>sbin_dir</code> <var>path</var></dt><dd>
+Where <a href="panel-api.8.html">panel-api(8)</a> and <a href="panel-brokerd.8.html">panel-brokerd(8)</a> are installed. Default <code class="path">/usr/local/sbin</code>.
+</dd>
+<dt><code>libexec_dir</code> <var>path</var></dt><dd>
+Where module daemons are installed. A module without an <code>exec</code> in its manifest is started from <code class="path">libexec_dir</code>/<var>panel-mod-</var>⟨<var>id</var>⟩. Default <code class="path">/usr/local/libexec/panel</code>.
+</dd>
+<dt><code>modules_disabled</code> <var>id</var>,<var>id</var> <var>...</var></dt><dd>
+Modules present in <code>module_dir</code> that are forced off: not started, their verbs refused, and not offered on the Modules page. Wins over <code>modules_state</code>, and applies to base modules too.
+</dd>
+<dt><code>modules_state</code> <var>path</var></dt><dd>
+Which modules are enabled, as chosen on the Modules page. Written by the broker and nobody else; read by the master, which starts and stops module daemons to match within about a second. A module the file does not mention is enabled. Default <code class="path">/var/db/panel/modules/state.json</code>.
+</dd>
+<dt><code>dpkg_status</code> <var>path</var></dt><dd>
+The dpkg database, read to tell whether a module's <code>packages</code> are installed before it is enabled. Default <code class="path">/var/lib/dpkg/status</code>.
+</dd>
+<dt><code>modules_catch_up</code> <var>yes</var>| no</dt><dd>
+Whether, after an update, the broker installs by itself the packages the new version gives a module that is on and that are not installed yet. It waits until the update is confirmed and for any job running, installs one module at a time as the Modules page's “Install what it needs” does, and does so once for each version, also when that fails. Default yes.
+</dd>
+<dt><code>vpn_up_at_start</code> <var>yes</var>| no</dt><dd>
+Whether the broker brings the VPN tunnel up when it starts (1.134.0): with the VPN module on, a tunnel configured, and the tunnel not taken down on the VPN page since it last changed; tried every 30 seconds until it is up. Default yes.
+</dd>
+<dt><code>os_updates</code> <var>yes</var>| no</dt><dd>
+Whether the broker looks after Debian's own updates (1.129.0): each night, in this machine's slot between 02:00 and 05:00, it installs what the machine's apt sources offer for its installed packages, unless that is switched off on the Maintenance page; and it looks at whether a restart is needed. It never restarts the machine itself. With <code>no</code> nothing of this runs, not even the look; the Maintenance page can still install them by hand. Default yes.
+</dd>
+<dt><code>update_url</code> <var>url</var></dt><dd>
+The download site panel-api looks at once a day for a new version of the panel (1.174.0): its <code class="path">latest.json</code>, believed only when <code class="path">latest.json.sig</code> is the signature of the key built into the panel, names the release for this kind of machine, which is fetched, checked and offered on the Maintenance page to be installed. The look can be switched off there. Default: the address the release was built with (<code>UPDATE_URL</code> or <code>DOWNLOAD_URL</code>); empty, nothing is looked for.
+</dd>
+<dt><code>debian_keyring</code> <var>path</var></dt><dd>
+The keys a module bundle must be signed with: installing one from the Modules page trusts Debian's own signature and nothing else. Default <code class="path">/usr/share/keyrings/debian-archive-keyring.gpg</code>.
+</dd>
+<dt><code>containers_on</code> <var>command</var></dt><dd>
+What switching Containers on (which switching Self-hosted on does) runs once Podman is installed: one command, its arguments separated by commas. Default <code>systemctl</code> <code>enable</code> <code>--now</code> <code>podman.socket</code>.
+</dd>
+<dt><code>containers_socket</code> <var>path</var></dt><dd>
+Podman's API socket, through which the broker lists the containers. Default <code class="path">/run/podman/podman.sock</code>.
+</dd>
+<dt><code>containers_systemctl</code> <var>command</var></dt><dd>
+The command, with any arguments of its own separated by commas, that starts, stops or restarts one of the panel's containers; it is given <code>--no-block</code>, the action and the container's unit. For tests. Default <code>systemctl</code>.
+</dd>
+<dt><code>media_state_dir</code> <var>path</var></dt><dd>
+Where the broker keeps the panel's key for Jellyfin (it was Media's). Default <code class="path">/var/db/panel/media</code>.
+</dd>
+<dt><code>apps_state_dir</code> <var>path</var></dt><dd>
+Where the broker records which apps are on, and that Syncthing's password was set. Default <code class="path">/var/db/panel/apps</code>.
+</dd>
+<dt><code>apps_urls</code> <var>id</var>=<var>url</var>, ...</dt><dd>
+Where apps answer the panel, by app, for tests: for example <code>jellyfin=http://127.0.0.1:1234</code>. When set, credentials are sent without checking which account holds the port. Default: each app on 127.0.0.1 at its own port.
+</dd>
+<dt><code>apps_folders</code> <var>folder</var>=<var>path</var>, ...</dt><dd>
+The folders an app is first offered, by folder, for tests (<code>media</code>, sync); they are chosen on the Self-hosted page. Default: each recipe's own (<code class="path">/srv/media</code>, /srv/sync).
+</dd>
+<dt><code>apps_systemctl</code> <var>command</var></dt><dd>
+The command, with any arguments of its own separated by commas, that starts and stops the apps' units. For tests. Default <code>systemctl</code>.
+</dd>
+<dt><code>apps_dns_every</code> <var>duration</var></dt><dd>
+How often the broker looks at the machine's name servers (1.137.0): when they come or change, every running app started before is restarted, so it has them too. <code>0</code> turns it off. Default <code>30s</code>.
+</dd>
+<dt><code>apps_resolv_conf</code> <var>path</var></dt><dd>
+The file those name servers are read from, for tests. Default <code class="path">/etc/resolv.conf</code>.
+</dd>
+<dt><code>nas_sys</code> <var>path</var>, <code>nas_proc</code> <var>path</var>, <code>nas_run</code> <var>path</var></dt><dd>
+Where the broker reads the disks, for tests: a <code class="path">/sys</code>, <code class="path">/proc</code> and <code class="path">/run</code> (udev's records) of a test's own. Only read. Defaults <code class="path">/sys</code>, <code class="path">/proc</code>, <code class="path">/run</code>.
+</dd>
+<dt><code>nas_units</code> <var>path</var></dt><dd>
+Where the broker reads the units of the disks the NAS module mounts, for tests. Default <code class="path">/etc/systemd/system</code>.
+</dd>
+<dt><code>nas_state_dir</code> <var>path</var></dt><dd>
+Where the broker keeps the shares, the accounts that may sign in to them, and Samba's username map and password file. Default <code class="path">/var/db/panel/nas</code>.
+</dd>
+<dt><code>nas_smb_conf</code> <var>path</var></dt><dd>
+Samba's configuration, written by the broker while NAS is on. Default <code class="path">/etc/samba/smb.conf</code>.
+</dd>
+<dt><code>nas_passwd</code> <var>path</var>, <code>nas_useradd</code> <var>command</var>, <code>nas_userdel</code> <var>command</var>, <code>nas_groupadd</code> <var>command</var>, <code>nas_systemctl</code> <var>command</var></dt><dd>
+For tests: the passwd read for the share accounts, the tools that make and remove them, and the systemctl that starts Samba. Defaults <code class="path">/etc/passwd</code>, <code>useradd</code>, <code>userdel</code>, <code>groupadd</code>, <code>systemctl</code>.
+</dd>
+<dt><code>nas_smbstatus</code> <var>command</var></dt><dd>
+For tests: what says who is using the shares, as <code>smbstatus</code> <code>--json</code> does. Default <code>smbstatus</code>.
+</dd>
+<dt><code>ping_group_range</code> <var>path</var>, <code>ip_forward_proc</code> <var>path</var>, <code>sysctl_dir</code> <var>path</var></dt><dd>
+For tests: the kernel's <code>net.ipv4.ping_group_range</code> and <code>net.ipv4.ip_forward</code>, and where the broker writes the files that keep them after a restart (<code class="path">90-panel-ping.conf</code>, <code class="path">90-panel-forwarding.conf</code>). Defaults <code class="path">/proc/sys/net/ipv4/ping_group_range</code>, <code class="path">/proc/sys/net/ipv4/ip_forward</code> and <code class="path">/etc/sysctl.d</code>.
+</dd>
+<dt><code>hostapd_conf</code> <var>path</var></dt><dd>
+The Wi-Fi access point's file, written whole by the broker from the Wi-Fi page's settings. A file there that the panel did not write is replaced by the first change and kept as the first of its rollbacks. Default <code class="path">/etc/hostapd/hostapd.conf</code>.
+</dd>
+<dt><code>wifi_state_dir</code> <var>path</var></dt><dd>
+Where the broker keeps the Wi-Fi's settings, the change waiting to be kept, and the files it can go back to. Default <code class="path">/var/db/panel/wifi</code>.
+</dd>
+<dt><code>ap_state_dir</code> <var>path</var></dt><dd>
+Where the broker keeps the access points: the panel's own login on each (never an AP's admin password) and the change to one's Wi-Fi waiting to be kept. Only root reads it. Default <code class="path">/var/db/panel/ap</code>.
+</dd>
+<dt><code>boot_config</code> <var>path</var></dt><dd>
+A Raspberry Pi's <code class="path">config.txt</code>, read for <code>dtoverlay=disable-wifi</code>, which the Wi-Fi page says is in the way. Default <code class="path">/boot/firmware/config.txt</code>.
+</dd>
+<dt><code>dnsmasq_on</code> <var>command</var>, <code>dnsmasq_off</code> <var>command</var></dt><dd>
+How switching Router on and off starts dnsmasq and has it start at boot, or stops it and keeps it stopped: one command, its arguments separated by commas. Default: what the machine's init does (<code>systemctl</code> <code>enable</code> <code>--now</code> <code>dnsmasq</code>) and <code>systemctl</code> <code>disable</code> <code>--now</code> <code>dnsmasq</code> under systemd.
+</dd>
+<dt><code>dnsmasq_conf</code> <var>path</var></dt><dd>
+The file the panel writes dnsmasq's settings to. Default <code class="path">/etc/dnsmasq.d/panel.conf</code>, which Debian's dnsmasq reads through <code>CONFIG_DIR</code> in <code class="path">/etc/default/dnsmasq</code>; where that does not name <code class="path">/etc/dnsmasq.d</code>, <code class="path">/etc/dnsmasq.conf</code>. Settings the panel wrote to <code class="path">/etc/dnsmasq.conf</code> before 1.106.0 are moved at the first start, unless this key is set.
+</dd>
+<dt><code>shutdown_grace</code> <var>duration</var></dt><dd>
+How long a child is given to exit after <code>SIGTERM</code> before it is killed. Default <var>10s</var>.
+</dd>
+<dt><code>allow_core_dumps</code> <var>yes</var>| no</dt><dd>
+Let the panel's processes leave core dumps. Off by default: a dump of the broker or the api holds what they held, keys and sessions included.
+</dd>
+<dt><code>allow_unprivileged_master</code> <var>yes</var>| no</dt><dd>
+Let the supervisor start without root, for development. Default <var>no</var>.
+</dd>
+<dt><code>dns_resolver</code> <var>auto</var>| dnsmasq</dt><dd>
+Who answers the networks' DNS on a router. <var>auto</var>, the default: Unbound, where it is installed, blocking what the blocklists name and asking Cloudflare and Quad9 over TLS, with dnsmasq behind it for the home's own names and handing out addresses; dnsmasq alone where it is not. <var>dnsmasq</var>: dnsmasq alone, as before 1.201.0.
+</dd>
+<dt><code>unbound_conf</code> <var>path</var></dt><dd>
+The panel's part of Unbound's configuration. Default <code class="path">/etc/unbound/unbound.conf.d/panel.conf</code>.
+</dd>
+<dt><code>net_spread</code> <var>yes</var>| no</dt><dd>
+Spread the network ports' work over the processor's cores: each port's interrupts on a core of its own, from core 1, and its receiving over every core but 0 (RPS). Checked at start and every minute. Default <var>yes</var>.
+</dd>
+<dt><code>module_state_dir</code> <var>path</var></dt><dd>
+Where the module daemons keep what they write, apart from the broker's own root-only state: one directory per module that asks for one, its own account's, inside a directory every account may pass through but not list. The Network module keeps the names behind connections there, for a day. The old value <code class="path">/var/db/panel/mod</code>, which the modules could not enter, is read as the default. Default <code class="path">/var/db/panel-mod</code>.
+</dd>
+<dt><code>fleet_dir</code> <var>path</var></dt><dd>
+The panel's identity and its paired panels' certificates. Default: a <code class="path">fleet</code> directory beside <code>db</code>.
+</dd>
+<dt><code>log_dir</code> <var>path</var></dt><dd>
+For tests: the only logs the broker's log verbs read, in place of the journal.
+</dd>
+</dl>
+<h3 id="the-network">The network</h3>
+<p><code>lan_iface</code>, <code>lan_addr</code>, <code>lan_ports</code> and <code>wan_iface</code> are written by the panel when Router is switched on or its ports are chosen; set by hand, they are read the same way.</p>
+<dl>
+<dt><code>lan_iface</code> <var>name</var>, <code>lan_addr</code> <var>address/prefix</var></dt><dd>
+The home network's port and the panel's address on it. Set, the machine is a router: Router, DNS, DHCP and the Firewall are on after an upgrade from before 1.96.0. <var>br-lan</var> when the home network is made of several ports (1.213.0).
+</dd>
+<dt><code>lan_ports</code> <var>name</var>, ...</dt><dd>
+The ports the home network is made of, separated by commas, when <code>lan_iface</code> is <var>br-lan</var>; read only then. Written by the Ports card on the Network page.
+</dd>
+<dt><code>wan_iface</code> <var>name</var></dt><dd>
+The uplink. Empty: the port holding the default route.
+</dd>
+<dt><code>wg_iface</code> <var>name</var></dt><dd>
+The VPN's WireGuard interface. Default <var>wg0</var>.
+</dd>
+<dt><code>ssh_port</code> <var>port</var></dt><dd>
+The port the firewall opens for SSH on the home network. Default <var>22</var>.
+</dd>
+</dl>
+<h3 id="where-the-broker-keeps-things">Where the broker keeps things</h3>
+<p>Each is written by the broker only; a restore and the commit windows keep their state here.</p>
+<dl>
+<dt><code>fw_conf</code> <var>path</var></dt><dd>
+The nftables ruleset the panel renders and loads. Default <code class="path">/etc/panel/nftables.conf</code>.
+</dd>
+<dt><code>fw_state_dir</code> <var>path</var>, <code>dhcp_state_dir</code> <var>path</var>, <code>interfaces_state_dir</code> <var>path</var>, <code>split_state_dir</code> <var>path</var>, <code>wg_state_dir</code> <var>path</var></dt><dd>
+The models, pending changes and rollbacks of the firewall, DHCP and DNS, the interfaces, split tunnelling and the VPN; the paused devices are in <code>fw_state_dir</code>. Defaults <code class="path">/var/db/panel/fw</code>, <code class="path">/var/db/panel/dhcp</code>, <code class="path">/var/db/panel/net</code>, <code class="path">/var/db/panel/split</code>, <code class="path">/var/db/panel/wg</code>.
+</dd>
+<dt><code>interfaces_conf</code> <var>path</var></dt><dd>
+The interfaces file the panel edits, one stanza at a time; <code class="path">interfaces.d</code> beside it is read, not written. Default <code class="path">/etc/network/interfaces</code>.
+</dd>
+<dt><code>dnsmasq_log</code> <var>path</var>, <code>dnsmasq_pidfile</code> <var>path</var></dt><dd>
+dnsmasq's log, which its settings name and the DNS page counts today from, and the file holding its process id. The broker keeps the log to today: emptied at midnight and when it passes 200 MB, then dnsmasq is told to reopen it (SIGUSR2). Defaults <code class="path">/var/log/dnsmasq.log</code> and <code class="path">/run/dnsmasq/dnsmasq.pid</code>.
+</dd>
+<dt><code>blocklist_dir</code> <var>path</var>, <code>blocklist_file</code> <var>path</var></dt><dd>
+Where the fetched blocklists are kept, and the file of blocked names dnsmasq reads. Defaults <code class="path">/var/db/panel/blocklists</code>, and <code class="path">.panel-blocked.servers</code> beside <code>dnsmasq_conf</code>.
+</dd>
+<dt><code>owners_dir</code> <var>path</var>, <code>owners_url</code> <var>url</var></dt><dd>
+Where the owner list is kept, and where it is fetched from: iptoasn.com's list of who holds each internet address, fetched weekly, for the Network page's connections. Defaults <code class="path">/var/db/panel/owners</code> and <a href="https://iptoasn.com/data/ip2asn-combined.tsv.gz">https://iptoasn.com/data/ip2asn-combined.tsv.gz</a>.
+</dd>
+<dt><code>restore_dir</code> <var>path</var></dt><dd>
+A restore's snapshot of what it replaced, until it is kept or undone. Default <code class="path">/var/db/panel/restore</code>.
+</dd>
+<dt><code>upgrade_dir</code> <var>path</var></dt><dd>
+Where the installer stages an upgrade; the broker reads it. Default <code class="path">/var/db/panel/upgrade</code>.
+</dd>
+<dt><code>wg_dir</code> <var>path</var></dt><dd>
+WireGuard's configuration directory. Default <code class="path">/etc/wireguard</code>.
+</dd>
+</dl>
+<h3 id="programs">Programs</h3>
+<p>A path empty or unset is the program by name, found on <code>PATH</code>.</p>
+<dl>
+<dt><code>nft_path</code> <var>path</var>, <code>ip_path</code> <var>path</var>, <code>ifup_path</code> <var>path</var>, <code>ifdown_path</code> <var>path</var>, <code>wg_path</code> <var>path</var>, <code>wg_quick_path</code> <var>path</var>, <code>dnsmasq_path</code> <var>path</var></dt><dd>
+nft(8), ip(8), ifup(8), ifdown(8), wg(8), wg-quick(8) and dnsmasq(8).
+</dd>
+<dt><code>tc_path</code> <var>path</var></dt><dd>
+tc(8), which shares the line fairly (since 1.149.0).
+</dd>
+<dt><code>speedtest_url</code> <var>url</var></dt><dd>
+The speed-test server the line is measured against, for sharing it fairly: downloads from <code class="path">&lt;url&gt;/__down</code> and uploads to <code class="path">&lt;url&gt;/__up</code>. Default <code class="path">https://speed.cloudflare.com</code>.
+</dd>
+<dt><code>acme_state_dir</code> <var>path</var></dt><dd>
+The panel's name's account at Let's Encrypt, the name, and the Cloudflare token its DNS challenge is answered with: root's alone, mode 0700 (since 1.150.0). Default <code class="path">/var/db/panel/acme</code>.
+</dd>
+<dt><code>acme_cert_dir</code> <var>path</var></dt><dd>
+The name's certificate and its key, and the name, where panel-api reads them: the master makes it root's, group <code>panel_group</code>, mode 02750. Default <code class="path">/etc/panel/acme</code>.
+</dd>
+<dt><code>acme_directory</code> <var>url</var></dt><dd>
+The certificate authority asked, for tests. Default Let's Encrypt's, <code class="path">https://acme-v02.api.letsencrypt.org/directory</code>.
+</dd>
+<dt><code>dnsmasq_restart</code> <var>command</var>, <code>panel_service_cmd</code> <var>command</var></dt><dd>
+How dnsmasq is restarted, and how the panel restarts itself after an upgrade: one command, its arguments separated by commas. Default: what this machine's init does; an init the panel does not recognise gives no command, and it says so.
+</dd>
+</dl>
+<h3 id="ssh-accounts">SSH accounts</h3>
+<p>An administrator's account is also an SSH login, keys only.</p>
+<dl>
+<dt><code>ssh_accounts</code> <var>yes</var>| no</dt><dd>
+Default <var>yes</var>; <var>no</var> leaves the logins out, and the Accounts page says so.
+</dd>
+<dt><code>ssh_dropin</code> <var>path</var></dt><dd>
+The sshd configuration the panel writes for them. Default <code class="path">/etc/ssh/sshd_config.d/10-panel-accounts.conf</code>.
+</dd>
+<dt><code>ssh_keys_dir</code> <var>path</var></dt><dd>
+Their public keys, one file per account. Default <code class="path">/etc/ssh/panel_keys</code>.
+</dd>
+<dt><code>ssh_state_dir</code> <var>path</var></dt><dd>
+Which Linux accounts are the panel's. Default <code class="path">/var/db/panel/ssh</code>.
+</dd>
+</dl>
+<h3 id="listening">Listening</h3>
+<dl>
+<dt><code>listen</code> <var>address</var>:<var>port</var>,...</dt><dd>
+Where to accept connections. Sockets are bound by the supervisor, so a privileged port needs no privilege in the process that serves it.
+<dl>
+<dt><code class="path">127.0.0.1:8080</code></dt><dd>
+this host only, IPv4
+</dd>
+<dt><code class="path">[::1]:8080</code></dt><dd>
+this host only, IPv6
+</dd>
+<dt><code class="path">0.0.0.0:8080</code></dt><dd>
+every IPv4 address
+</dd>
+<dt><code class="path">:8080</code></dt><dd>
+every address
+</dd>
+</dl>
+A hostname is refused; give an address. Default <code class="path">127.0.0.1:8080</code>.
+</dd>
+<dt><code>redirect_listen</code> <var>address</var>:<var>port</var>,...</dt><dd>
+Answer plain HTTP here and send browsers to the <code>listen</code> address over https. Somebody typing this machine's address gets http, because that is what a browser assumes; with nothing listening they get a connection refused and no sign the panel is running.
+Nothing else is served on it. No session, no form, no message carrying anything: plain HTTP is where somebody on the network reads what is sent, so nothing is sent. The reply is a <strong>308</strong> with a <strong>Location</strong> header and no body, which keeps the method and body of a request that should never have arrived here in the first place.
+Refused when no <code>tls_cert</code> is set, unless <code>allow_plaintext_public</code> is on, because the redirect would otherwise point at a port with nothing behind it. The port to redirect to is taken from <code>listen</code>, so a panel on 8443 does not send anybody to 443.
+Empty by default: opening a port nobody asked for is not a favour.
+</dd>
+<dt><code>tls_cert</code> <var>path</var>, <code>tls_key</code> <var>path</var></dt><dd>
+Serve TLS directly. Both must be set. Read at startup, so a renewed certificate needs a restart.
+</dd>
+<dt><code>tls_self_signed</code> <var>yes</var>| no</dt><dd>
+Issue a self-signed certificate at first start if <code>tls_cert</code> is absent, covering the machine's name and every address configured on it. The fingerprint is written to the log, to be compared with what the browser reports on the first connection. Default <var>no</var>.
+</dd>
+<dt><code>allow_plaintext_public</code> <var>yes</var>| no</dt><dd>
+Permits binding a non-loopback address with no certificate, which is otherwise refused at startup. Set this only when something else terminates TLS. Default <var>no</var>.
+</dd>
+<dt><code>trusted_proxy</code> <var>address</var>| <var>cidr</var>,...</dt><dd>
+Whose <var>X-Forwarded-For</var> may be believed. The header is checked against the address the kernel reports for the connection, so a client reaching the panel directly cannot choose the address that reaches the audit trail or the rate limiter. Set to <var>none</var> where clients connect directly. Default <var>127.0.0.0/8</var>,<var>::1/128</var>, which suits a reverse proxy on the same host.
+</dd>
+</dl>
+<h3 id="sessions">Sessions</h3>
+<dl>
+<dt><code>session_ttl</code> <var>duration</var></dt><dd>
+How long a session lasts without being used: each request moves its end this far on, at most once a minute, an open page's own asking included. Default <var>12h</var>. However much it is used, a session ends 30 days after it was made. A paired phone's sessions last as long; the app asks for another with its token when one runs out, so this does not sign a phone out.
+</dd>
+<dt><code>cookie_name</code> <var>name</var></dt><dd>
+Default <var>panel_session</var>.
+</dd>
+<dt><code>cookie_secure</code> <var>yes</var>| no</dt><dd>
+Marks the session cookie as requiring HTTPS. Defaults to the opposite of <code>dev</code>.
+</dd>
+<dt><code>heartbeat_interval</code> <var>duration</var></dt><dd>
+How often the core publishes on <var>core.heartbeat</var>. Default <var>5s</var>.
+</dd>
+</dl>
+<h3 id="broker">Broker</h3>
+<dl>
+<dt><code>broker_socket</code> <var>path</var></dt><dd>
+Default <code class="path">/var/run/panel/broker.sock</code>.
+</dd>
+<dt><code>broker_audit_log</code> <var>path</var></dt><dd>
+The privileged tier's own trail, kept apart from the database so that a tier being held to account cannot edit the record of what it asked for. Default <code class="path">/var/log/panel/broker-audit.log</code>.
+</dd>
+<dt><code>broker_socket_group</code> <var>group</var></dt><dd>
+The group that may connect to <code>broker_socket</code>; unset, root's alone.
+</dd>
+<dt><code>allow_unprivileged_broker</code> <var>yes</var>| no</dt><dd>
+Let the broker and the installer start without root, for development. Default <var>no</var>.
+</dd>
+<dt><code>broker_call_timeout</code> <var>duration</var></dt><dd>
+How long the web tier waits for the broker to answer a call. Installing, keeping or going back on a release waits up to ten minutes whatever this says: the installer copies every program. Default <var>30s</var>.
+</dd>
+<dt><code>broker_unveil</code> <var>yes</var>| no</dt><dd>
+Whether <a href="panel-brokerd.8.html">panel-brokerd(8)</a> confines itself with Landlock when <a href="panel-masterd.8.html">panel-masterd(8)</a> starts it. Default <var>yes</var>. Set <var>no</var> for a machine where the confinement gets in the way; the log then says the broker is not confined.
+</dd>
+<dt><code>installer_socket</code> <var>path</var></dt><dd>
+Where <a href="panel-installd.8.html">panel-installd(8)</a> is asked for its jobs. Only the broker is answered. Default <code class="path">installer.sock</code> beside <code>broker_socket</code>.
+</dd>
+<dt><code>api_unveil</code> <var>yes</var>| no</dt><dd>
+Whether <a href="panel-api.8.html">panel-api(8)</a> confines itself with Landlock, on every thread. Default <var>yes</var>. Set <var>no</var> only to rule the sandbox out when something the web tier does is refused; the log then says it runs unconfined.
+</dd>
+<dt><code>broker_callers</code> <var>user</var>:<var>module</var>,...</dt><dd>
+Which accounts may call the broker, and as which module. Under <a href="panel-masterd.8.html">panel-masterd(8)</a> this is derived from the installed manifests and the directive is ignored. It applies only to a broker started by hand.
+</dd>
+</dl>
+<h2 id="files">Files</h2>
+<dl>
+<dt><code class="path">/etc/panel/panel.conf</code></dt><dd>
+</dd>
+</dl>
+<p><code class="path">etc/panel.conf</code> in the source tree is the configuration the release installs. The compiled-in defaults above still describe the OpenBSD layout, such as <code class="path">/var/run</code> rather than <code class="path">/run</code>, which is why that file sets its paths explicitly.</p>
+<h2 id="examples">Examples</h2>
+<p>An appliance reachable on every address, with a certificate of its own:</p>
+<pre><code>listen          = 0.0.0.0:443
+tls_self_signed = yes
+trusted_proxy   = none</code></pre>
+<p>Behind a reverse proxy on the same machine:</p>
+<pre><code>listen = 127.0.0.1:8080</code></pre>
+<h2 id="see-also">See also</h2>
+<p><a href="panelctl.1.html">panelctl(1)</a>, <a href="panel-api.8.html">panel-api(8)</a>, <a href="panel-brokerd.8.html">panel-brokerd(8)</a>, <a href="panel-masterd.8.html">panel-masterd(8)</a></p>
+</article>
+</main>
+<aside class="toc" aria-label="On this page"><p class="navhead">On this page</p><ul><li><a href="#name">Name</a></li><li><a href="#description">Description</a></li><li><a href="#files">Files</a></li><li><a href="#examples">Examples</a></li><li><a href="#see-also">See also</a></li></ul></aside>
+</div>
+<footer class="foot"><p>panel 1.227.1 · the manual for this version</p></footer>
+</body>
+</html>

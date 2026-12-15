@@ -1,0 +1,29 @@
+# panel-relay, on a VPS (1.151.0; panel-relay(8)). Installed by the relay's
+# install.sh. Its own user; port 443 by the one capability that allows it;
+# writes nothing but its state.
+[Unit]
+Description=panel-relay: panels connect out to it, browsers and other panels reach them through it
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/panel-relay -f /etc/panel-relay/relay.conf serve
+User=panel-relay
+Group=panel-relay
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=/var/lib/panel-relay
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

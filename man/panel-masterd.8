@@ -1,0 +1,105 @@
+.Dd July 27, 2026
+.Dt PANEL-MASTERD 8
+.Os
+.Sh NAME
+.Nm panel-masterd
+.Nd panel supervisor
+.Sh SYNOPSIS
+.Nm
+.Op Fl v
+.Op Fl f Ar file
+.Sh DESCRIPTION
+.Nm
+starts and supervises the panel.
+It is the only process that begins as root and remains so.
+.Xr panel-brokerd 8 ,
+.Xr panel-api 8
+and every installed module are its children, each under its own account.
+.Pp
+Each module daemon runs as
+.Ar _panel- Ns Ar id ,
+which
+.Nm
+makes at every start, while it is root, with the group
+.Ic module_group
+(see
+.Xr panel.conf 5 ) .
+It hands a daemon the capabilities its manifest names as ambient
+capabilities (of the three it keeps to hand on:
+.Dv net_admin ,
+.Dv net_raw
+and
+.Dv kill ) ,
+and gives its group read on the logs its manifest names.
+.Pp
+Because the supervisor is privileged, it binds every socket itself, with the
+owner and mode each one needs, and hands the descriptor to the child already
+open.
+A module therefore needs no write access to the directory its socket lives in,
+and the interface can answer on a privileged port without the process that
+parses requests having been privileged at any point.
+.Pp
+Children are started in order: the broker, then the modules, then the interface.
+.Xr panel-installd 8
+is the exception: it is started only when the broker connects to its socket,
+for a job, and leaving when it has none is not treated as a failure.
+.Pp
+A child that exits is restarted after a delay that doubles to a maximum of
+thirty seconds and is forgotten once the child has run for a minute.
+.Dv SIGTERM
+stops them all.
+.Pp
+The options are as follows:
+.Bl -tag -width Ds
+.It Fl f Ar file
+Read configuration from
+.Ar file
+instead of
+.Pa /etc/panel/panel.conf .
+.It Fl v
+Print the version and exit.
+.El
+.Pp
+Modules are discovered under
+.Ic module_dir .
+A manifest that is malformed, or that claims a permission, channel or verb
+outside its own namespace, is refused and logged; the panel still starts,
+because it is how the problem would be fixed.
+.Pp
+Which accounts may call the broker is worked out from the manifests, so
+installing a module does not mean editing a configuration file.
+.Sh ENVIRONMENT
+.Bl -tag -width GOMEMLIMIT
+.It Ev GOMEMLIMIT
+Go's soft memory limit. The unit sets the master's own;
+each child is given one by the master, which takes the place of the
+master's: 256MiB for
+.Xr panel-api 8 ,
+128MiB for the network module, and 64MiB for
+.Xr panel-brokerd 8 ,
+.Xr panel-installd 8
+and every other module.
+Near it a child's collector runs more often; nothing is killed for
+crossing it.
+The unit also sets a soft
+.Cm MemoryHigh
+for the panel as a whole, and no hard limit, because upgrades run
+.Xr apt 8
+inside it.
+.El
+.Sh FILES
+.Bl -tag -width "/usr/local/share/panel/modules" -compact
+.It Pa /etc/panel/panel.conf
+.It Pa /var/run/panel/broker.sock
+.It Pa /var/run/panel/installer.sock
+.It Pa /var/run/panel/mod
+.It Pa /usr/local/share/panel/modules
+.El
+.Sh EXIT STATUS
+.Ex -std
+.Sh SEE ALSO
+.Xr panelctl 1 ,
+.Xr panel.conf 5 ,
+.Xr panel-api 8 ,
+.Xr panel-brokerd 8 ,
+.Xr panel-installd 8

@@ -1,0 +1,112 @@
+[Unit]
+# The supervisor, and the only thing that needs a unit. It binds :80 and
+# :443, issues the certificate on first start, opens every module socket,
+# and starts the broker, the api and each module itself -- so there is no
+# separate unit for panel-api or for a module, and adding one would mean
+# two things believing they own the same process.
+Description=The panel, and everything it supervises
+Documentation=man:panel.conf(5)
+
+# network-online rather than network.target because
+# the master binds addresses at start: network.target only means the
+# networking service has been told to go, not that anything is up.
+Wants=network-online.target
+After=network-online.target
+
+# dnsmasq supplies the lease file device names are read from. NOT a hard
+# dependency -- the panel runs without it and simply has no names to show
+# -- so After without Wants.
+After=dnsmasq.service
+
+# How long the restart limit below counts over, and how many tries it
+# allows. In [Unit], not [Service]: systemd ignores them in [Service] and
+# warns, so a crash-looping panel would have been retried without limit and
+# never reached the boot check that undoes the bad upgrade.
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+# The master runs in the foreground and supervises its own children.
+# No PIDFile: with Type=simple systemd owns the process it started, which is
+# one fewer thing to disagree about than a pid written to /run.
+Type=simple
+ExecStart=/usr/local/sbin/panel-masterd -f /etc/panel/panel.conf
+
+# WHERE THE PANEL'S OWN LOG PAGE LOOKS.
+#
+# Both streams go to /var/log/panel/panel.log. This unit once left them to
+# the journal, so masterd logged there and the
+# file never existed -- and the panel's Logs page, which reads that path,
+# showed nothing. Worse, two error messages in the tree tell an operator
+# to "check /var/log/panel/panel.log" for why the panel is not running,
+# pointing them at a file systemd had never created.
+#
+# append: rather than truncate:, so a restart does not discard the reason
+# for the restart -- which is the entry somebody is most often looking
+# for. Rotation is the logrotate fragment's job.
+#
+# The cost is that these lines no longer reach the journal.
+# `journalctl -u panel` still shows systemd's own view -- starts, stops,
+# exit statuses -- and the panel's own output is now where the panel says
+# it is.
+StandardOutput=append:/var/log/panel/panel.log
+StandardError=append:/var/log/panel/panel.log
+
+# The master creates its own sockets but not the directories they live in,
+# and /run is a tmpfs that is empty on every boot. RuntimeDirectory makes
+# systemd create and clean them, which is the part checkpath does by hand.
+RuntimeDirectory=panel panel/mod
+RuntimeDirectoryMode=0755
+
+# /var/db/panel and /var/log/panel outlive a boot, so they are not
+# RuntimeDirectory. Modes and owner match the init script exactly.
+StateDirectory=panel
+StateDirectoryMode=0700
+LogsDirectory=panel
+LogsDirectoryMode=0750
+User=root
+
+# THE TWO BOOT CHECKS, which are the whole reason an unconfirmed upgrade or
+# restore is ever undone. The leading "-" is systemd's "|| true": a failure
+# here must not stop the panel starting, because the panel not starting is
+# the situation these exist to recover from.
+#
+# Order matters and matches the init script: the upgrade check first, since
+# a restore that is undone on a version that is about to be rolled back is
+# work done twice.
+ExecStartPre=-/usr/local/sbin/panelctl -f /etc/panel/panel.conf upgrade boot-check
+ExecStartPre=-/usr/local/sbin/panelctl -f /etc/panel/panel.conf restore boot-check
+
+# Restart, but not for ever.
+#
+# A router in a cupboard should come back from a crash without somebody
+# driving to it. But a version that crashes on startup must NOT be retried
+# indefinitely: the thing that undoes a bad upgrade is the boot check, and
+# that runs at BOOT, not at restart. A unit that restarts a crash-looping
+# panel for ever would never reach the check that fixes it.
+#
+# So it tries, gives up, and leaves the machine in a state where a reboot
+# reverts.
+# RestartSec belongs here; the two StartLimit keys belong in [Unit] and are
+# set there. systemd-analyze said so -- it ignores StartLimitIntervalSec in
+# [Service] with a warning, which means the limit silently would not have
+# applied and the crash loop this exists to stop would have run for ever.
+Restart=on-failure
+RestartSec=5s
+
+# MEMORY (1.188.0).
+#
+# GOMEMLIMIT is the master's own soft limit; panel-masterd gives each child
+# its own (cmd/panel-masterd/memory.go), which overrides this one. Soft: the
+# Go collector works harder near it, and nothing is killed for crossing it.
+#
+# MemoryHigh, not MemoryMax. Above it systemd makes the panel reclaim
+# memory and slows it down, so dnsmasq, the VPN and the apps -- in their own
+# units -- keep theirs. A hard MemoryMax would kill instead, and an upgrade
+# runs apt inside this unit: killed halfway, it leaves packages half
+# installed. A percentage, because the same unit runs on 1 GB and on 16 GB.
+Environment=GOMEMLIMIT=48MiB
+MemoryHigh=60%
+
+[Install]
+WantedBy=multi-user.target

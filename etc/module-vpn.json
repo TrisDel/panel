@@ -1,0 +1,45 @@
+{
+  "id": "vpn",
+  "name": "VPN",
+  "summary": "WireGuard tunnels: into this network, or out through VPN providers, for the devices you choose.",
+  "version": "0.1.0",
+  "api_version": 1,
+  "socket": "/run/panel/mod/vpn.sock",
+  "exec": "/usr/local/sbin/panel-mod-vpn-linux",
+  "run_as": "_panel-vpn",
+  "packages": [
+    "wireguard-tools"
+  ],
+  "ui": "index.js",
+  "nav": {
+    "section": "network",
+    "order": 60,
+    "find": [
+      "Tunnel",
+      "Peers",
+      "This machine's key"
+    ]
+  },
+  "permissions": [
+    {
+      "name": "vpn.access",
+      "summary": "See the tunnel, its peers and when each was last connected."
+    },
+    {
+      "name": "vpn.conf.write",
+      "summary": "Create the tunnel and add or remove devices. Adding a device reveals a key that is shown once."
+    }
+  ],
+  "events": true,
+  "cards": [
+    {
+      "id": "vpn",
+      "type": "number",
+      "title": "VPN",
+      "link": "m/vpn",
+      "default": true,
+      "every": 60,
+      "perm": "vpn.access"
+    }
+  ]
+}

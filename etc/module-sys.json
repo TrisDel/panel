@@ -1,0 +1,40 @@
+{
+  "id": "sys",
+  "name": "System",
+  "summary": "The machine's own vitals: processor, memory, disks and uptime.",
+  "version": "0.1.0",
+  "api_version": 1,
+  "socket": "/run/panel/mod/sys.sock",
+  "exec": "/usr/local/sbin/panel-mod-sys-linux",
+  "run_as": "_panel-sys",
+  "wants_memory": true,
+  "base": true,
+  "nav": {
+    "section": "device",
+    "label": "Status",
+    "order": 10,
+    "find": [
+      "Processor",
+      "Memory",
+      "Storage",
+      "What is using it"
+    ]
+  },
+  "permissions": [
+    {
+      "name": "sys.access",
+      "summary": "See the machine's processor, memory, disk and uptime figures."
+    }
+  ],
+  "cards": [
+    {
+      "id": "status",
+      "type": "number",
+      "title": "Status",
+      "link": "m/sys",
+      "default": true,
+      "every": 2,
+      "perm": "sys.access"
+    }
+  ]
+}

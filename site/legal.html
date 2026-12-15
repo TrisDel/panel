@@ -1,0 +1,89 @@
+<main class="wide doc"><article>
+<h1>Legal</h1>
+<p class="lede">panel is a hobby project by Tristan. It is free, and there is no company behind it.</p>
+
+<h2 id="using">Using panel</h2>
+<p>You may use panel for free, at home or anywhere else. You may also pass the downloads on to others, as long as they're unchanged. panel's own code isn't published. This permission doesn't cover changing it, taking it apart, or selling it.</p>
+
+<h2 id="warranty">No warranty</h2>
+<p>panel comes as it is, without any kind of warranty, and you use it at your own risk. It runs routers, firewalls and disks, where a mistake can cut off a network or lose data. So keep backups, and keep a way back to your old setup until you're sure. As far as the law allows, its maker isn't liable for any damage or loss that comes from using it.</p>
+
+<h2 id="names">Names</h2>
+<p>Debian, Raspberry Pi, NanoPi, Rockchip, Jellyfin, Plex, Syncthing, Netflix and other names on this site are trademarks of their owners. We only use them to say what panel runs on or works with. panel isn't made, sponsored or endorsed by any of them.</p>
+
+<h2 id="contact">Writing to its maker</h2>
+<p>A message you send with this site's contact form is emailed to the person who makes panel. It isn't kept on this site. It contains what you wrote, what kind of message you chose, your email address if you gave one, and the country your connection comes from. Your address is only used to answer you. The message isn't kept any longer than needed to answer it. To keep robots out, the form uses Cloudflare Turnstile, which checks your browser for Cloudflare. This site doesn't set any cookies of its own.</p>
+
+<h2 id="inside">The software inside it</h2>
+<p>The downloads contain free and open-source software made by others, under their own licences. Those licences cover that software, not the terms above. Nothing above limits what they allow.</p>
+
+<h3>Debian</h3>
+<p>The Raspberry Pi 4, NanoPi R5S and generic x86 PC images are Debian {{debian}}, from Debian's own archive, unchanged: its <code>main</code> section and the firmware in <code>non-free-firmware</code> (the PC image also <code>contrib</code>). On an installed machine each package's licence is in <code>/usr/share/doc/<var>package</var>/copyright</code>, and <code>dpkg -l</code> lists the packages and their versions.</p>
+<p>You'll find the source of every one of those packages, at every version Debian has published, at <a href="https://snapshot.debian.org/">snapshot.debian.org</a>. The current ones are at <a href="https://sources.debian.org/">sources.debian.org</a>. On a machine, <code>apt source <var>package</var></code> downloads it.</p>
+
+<h3>The NanoPi R5S's boot loader</h3>
+<p>The R5S image starts with a boot loader built for it from these sources, unchanged:</p>
+<ul>
+<li>U-Boot {{uboot_tag}}, under the GNU GPL version 2 or later: <a href="https://github.com/u-boot/u-boot/tree/{{uboot_commit}}">source</a> (commit <code>{{uboot_commit}}</code>), built with its <code>nanopi-r5s-rk3568_defconfig</code>.</li>
+<li>Trusted Firmware-A {{tfa_tag}}, under the BSD 3-Clause licence: <a href="https://github.com/ARM-software/arm-trusted-firmware/tree/{{tfa_commit}}">source</a> (commit <code>{{tfa_commit}}</code>).</li>
+<li>Rockchip's memory set-up, <code>{{ddr_blob}}</code>, which is given only as a binary, under Rockchip's licence in <a href="https://github.com/rockchip-linux/rkbin/tree/{{rkbin_commit}}">rkbin</a> (commit <code>{{rkbin_commit}}</code>).</li>
+</ul>
+
+<h3>panel's own programs</h3>
+<p>panel's programs are written in Go and use SQLite, through go-sqlite3. SQLite is in the public domain. The fonts, IBM Plex, are under the SIL Open Font License 1.1, whose text is <a href="../fonts/OFL-IBM-Plex.txt">here</a> and comes with every copy of panel. The other two licences ask that their words go with every copy:</p>
+
+<p><strong>Go</strong>, its standard library, which is built into each program:</p>
+<pre>Copyright 2009 The Go Authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google LLC nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
+
+<p><strong>go-sqlite3</strong>:</p>
+<pre>The MIT License (MIT)
+
+Copyright (c) 2014 Yasuhiro Matsumoto
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+
+<h3>Apps</h3>
+<p>The apps panel installs for you (Jellyfin, Plex, Syncthing and the others in its catalogue) are not in the downloads. Each is fetched from its own makers when you install it, under their own licence and terms.</p>
+</article></main>

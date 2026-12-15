@@ -1,0 +1,24 @@
+{
+  "id": "router",
+  "name": "Router",
+  "summary": "Shares the internet connection with the network behind this machine: hands out addresses, answers DNS, and routes.",
+  "version": "0.1.0",
+  "api_version": 1,
+  "group": true,
+  "packages": [
+    "dnsmasq",
+    "unbound",
+    "dns-root-data"
+  ],
+  "requires": [
+    "fw"
+  ],
+  "ui": "",
+  "nav": {
+    "section": "network",
+    "order": 30
+  },
+  "permissions": [],
+  "channels": [],
+  "verbs": []
+}

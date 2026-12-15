@@ -1,0 +1,31 @@
+{
+  "id": "fw",
+  "name": "Firewall",
+  "summary": "The packet filter this machine is running, and the means to change it.",
+  "version": "0.1.0",
+  "api_version": 1,
+  "socket": "/run/panel/mod/fw.sock",
+  "exec": "/usr/local/sbin/panel-mod-fw-linux",
+  "run_as": "_panel-fw",
+  "ui": "index.js",
+  "nav": {
+    "section": "network",
+    "order": 30,
+    "find": [
+      "Rules",
+      "Port forwards",
+      "Default rules",
+      "Automatic rules"
+    ]
+  },
+  "permissions": [
+    {
+      "name": "fw.access",
+      "summary": "See the firewall rules this machine is running."
+    },
+    {
+      "name": "fw.ruleset.write",
+      "summary": "Change the firewall. A mistake here can make the panel unreachable."
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "id": "net",
+  "name": "Network",
+  "summary": "The machine's interfaces, the devices on them, and how much traffic each has moved.",
+  "version": "0.1.0",
+  "api_version": 1,
+  "socket": "/run/panel/mod/net.sock",
+  "exec": "/usr/local/sbin/panel-mod-net-linux",
+  "run_as": "_panel-net",
+  "capabilities": [
+    "net_admin",
+    "net_raw"
+  ],
+  "base": true,
+  "ui": "index.js",
+  "nav": {
+    "section": "network",
+    "order": 20,
+    "find": [
+      "Interfaces",
+      "Connections",
+      "Open to the network",
+      "Share the uplink",
+      "Busiest devices"
+    ]
+  },
+  "permissions": [
+    {
+      "name": "net.access",
+      "summary": "See the machine's network interfaces and the devices on them."
+    },
+    {
+      "name": "net.write",
+      "summary": "Change how an interface gets its address, and turn connection sharing on or off. A mistake can take this machine off the network."
+    }
+  ],
+  "args": [
+    "-accounting"
+  ],
+  "wants_state": true,
+  "events": true,
+  "cards": [
+    {
+      "id": "traffic",
+      "type": "chart",
+      "title": "Traffic",
+      "default": true,
+      "every": 0.5,
+      "wide": true,
+      "option": {
+        "name": "interface",
+        "label": "Which interface to chart"
+      },
+      "ranges": [
+        "1h",
+        "24h",
+        "30d"
+      ],
+      "history": "/api/net-history",
+      "perm": "net.access"
+    },
+    {
+      "id": "connections",
+      "type": "number",
+      "title": "Connections",
+      "link": "m/net",
+      "default": true,
+      "every": 30,
+      "perm": "net.access",
+      "private": true
+    },
+    {
+      "id": "internet",
+      "type": "status",
+      "title": "Internet",
+      "link": "m/net",
+      "every": 20,
+      "perm": "net.access"
+    }
+  ]
+}

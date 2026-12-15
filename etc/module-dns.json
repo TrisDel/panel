@@ -1,0 +1,68 @@
+{
+  "id": "dns",
+  "name": "DNS",
+  "summary": "What this appliance's resolver is doing for the network behind it.",
+  "version": "0.1.0",
+  "api_version": 1,
+  "socket": "/run/panel/mod/dns.sock",
+  "exec": "/usr/local/sbin/panel-mod-dns-linux",
+  "run_as": "_panel-dns",
+  "capabilities": [
+    "kill"
+  ],
+  "reads": [
+    "/var/log/dnsmasq.log",
+    "/var/log/unbound/panel-queries.log"
+  ],
+  "part_of": "router",
+  "provides": [
+    {
+      "name": "DNS",
+      "proto": "udp",
+      "port": "53",
+      "scope": "local"
+    },
+    {
+      "name": "DNS",
+      "proto": "tcp",
+      "port": "53",
+      "scope": "local",
+      "note": "answers too large for a datagram"
+    }
+  ],
+  "ui": "index.js",
+  "nav": {
+    "section": "network",
+    "order": 40,
+    "find": [
+      "Upstream resolvers",
+      "Encrypted DNS",
+      "Blocked names",
+      "Blocklists",
+      "Logging lookups",
+      "Names here",
+      "Cache"
+    ]
+  },
+  "permissions": [
+    {
+      "name": "dns.access",
+      "summary": "See what the resolver is answering and which upstreams it uses."
+    },
+    {
+      "name": "dns.conf.write",
+      "summary": "Change the DHCP pool, static leases and upstream resolvers. A mistake here stops clients getting an address."
+    }
+  ],
+  "cards": [
+    {
+      "id": "dns",
+      "type": "number",
+      "title": "DNS",
+      "link": "m/dns",
+      "default": true,
+      "every": 5,
+      "perm": "dns.access"
+    }
+  ]
+}

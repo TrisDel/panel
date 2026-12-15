@@ -1,0 +1,41 @@
+{
+  "app": "jellyfin",
+  "version": "12.1",
+  "digest": "sha256:78d3ea1207d1322471fcac39a614f004f2ccf7e878f95ab2977d752f07e4dd7e",
+  "arch": "arm64",
+  "image": "7ff5ba4d626f1b5e11af191565ea3de7bff440d7a4ec08a25f2cedbe7bb20935",
+  "panel": "1.109.0",
+  "podman": "5.4.2",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "at": "2026-09-30T12:30:29Z",
+  "passed": true,
+  "checks": [
+    {
+      "name": "Its image is for this machine",
+      "ok": true,
+      "detail": "arm64, image 7ff5ba4d626f"
+    },
+    {
+      "name": "It starts and answers its health check",
+      "ok": true
+    },
+    {
+      "name": "It starts again after being stopped",
+      "ok": true
+    },
+    {
+      "name": "Nothing in it runs as root",
+      "ok": true,
+      "detail": "3 process(es), as uid 65534"
+    },
+    {
+      "name": "It has no capabilities and cannot gain any",
+      "ok": true
+    },
+    {
+      "name": "It listens only on the ports its recipe opens",
+      "ok": true,
+      "detail": "on tcp/8096, udp/7359"
+    }
+  ]
+}

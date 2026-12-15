@@ -1,0 +1,58 @@
+{
+  "id": "nas",
+  "name": "NAS",
+  "summary": "The disks plugged into this machine, formatted with btrfs or used as they are and mounted at /srv/<name>; folders on them shared with the panel's accounts over the network (SMB). The apps' folders and data move onto them from the Apps page.",
+  "version": "0.1.0",
+  "api_version": 1,
+  "socket": "/run/panel/mod/nas.sock",
+  "exec": "/usr/local/sbin/panel-mod-nas-linux",
+  "run_as": "_panel-nas",
+  "default_off": true,
+  "packages": [
+    "btrfs-progs",
+    "gdisk",
+    "samba",
+    "samba-vfs-modules",
+    "wsdd2"
+  ],
+  "ui": "index.js",
+  "nav": {
+    "section": "storage",
+    "order": 10,
+    "find": [
+      "Shares",
+      "Disks",
+      "Eject"
+    ]
+  },
+  "permissions": [
+    {
+      "name": "nas.access",
+      "summary": "See the disks plugged into this machine, what is on them, how full they are, and what is shared."
+    },
+    {
+      "name": "nas.manage",
+      "summary": "Format, mount and eject disks, and share folders on them. Formatting erases everything on a disk."
+    }
+  ],
+  "cards": [
+    {
+      "id": "disks",
+      "type": "status",
+      "title": "Disks",
+      "link": "m/nas",
+      "default": true,
+      "every": 60,
+      "perm": "nas.access"
+    },
+    {
+      "id": "shares",
+      "type": "list",
+      "title": "Shares in use",
+      "link": "m/nas",
+      "every": 30,
+      "perm": "nas.access",
+      "private": true
+    }
+  ]
+}

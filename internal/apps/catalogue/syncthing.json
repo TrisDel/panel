@@ -1,0 +1,32 @@
+{
+  "id": "syncthing",
+  "name": "Syncthing",
+  "version": "2.1.5",
+  "category": "files",
+  "summary": "Keeps a folder in step with your other devices, directly, with no cloud in between.",
+  "about": "Syncthing keeps a folder on this device the same as folders on your laptops and phones, copying changes between them as they happen, encrypted. It may change and delete what is in the folder you give it: that is what keeping in step means. Its web page gets a name and password here before it opens to the network. Devices on your LAN and VPN sync with it directly; devices elsewhere still sync, through Syncthing's relays.",
+  "homepage": "https://syncthing.net",
+  "image": "docker.io/syncthing/syncthing",
+  "digest": "sha256:397aa00b92b48d65540ea3ae3cbf271b87bdccbe07a0b7bd7d2debc3a7b29138",
+  "sizes": {"amd64": 18651865, "arm64": 18148599},
+  "dirs": [
+    {"name": "config", "at": "/var/syncthing/config"}
+  ],
+  "folders": [
+    {"id": "sync", "label": "The folder it keeps in step", "default": "/srv/sync", "at": "/var/syncthing/Sync",
+     "write": true, "hint": "It appears in Syncthing as its default folder, Sync."}
+  ],
+  "ports": [
+    {"name": "Its web page", "proto": "tcp", "port": 8384, "scope": "local", "web": true},
+    {"name": "Syncing", "proto": "tcp", "port": 22000, "scope": "local"},
+    {"name": "Syncing (QUIC)", "proto": "udp", "port": 22000, "scope": "local"},
+    {"name": "Finding your devices on the LAN", "proto": "udp", "port": 21027, "scope": "local"}
+  ],
+  "env": [
+    {"name": "STGUIADDRESS", "value": ""}
+  ],
+  "health": {"port": 8384, "path": "/rest/noauth/health"},
+  "addon": "syncthing",
+  "first_run": true,
+  "memory_high": "50%"
+}

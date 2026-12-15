@@ -1,0 +1,25 @@
+<main class="wide doc"><article>
+<h1>Contact</h1>
+<p class="lede">Got feedback, a request, or a problem with panel? Write it here, and it goes straight to the person who makes it. Nothing you write is published.</p>
+
+<form class="contact" id="form" method="post" action="/api/contact">
+<fieldset class="kinds-pick">
+<legend>What is it?</legend>
+<label><input type="radio" name="kind" value="feedback" checked> Feedback</label>
+<label><input type="radio" name="kind" value="request"> A request</label>
+<label><input type="radio" name="kind" value="problem"> A problem</label>
+</fieldset>
+<label class="field" for="message">Your message
+<textarea id="message" name="message" rows="8" maxlength="5000" required></textarea></label>
+<label class="field" for="email">Your email, if you want an answer
+<input id="email" type="email" name="email" maxlength="254" autocomplete="email" inputmode="email">
+<span class="hint">Used only to answer you. Leave it empty to stay anonymous.</span></label>
+<div class="cf-turnstile" data-sitekey="{{sitekey}}"></div>
+<p><button class="btn primary" type="submit">Send</button></p>
+<p class="said" id="said" role="status" aria-live="polite"></p>
+</form>
+
+<p class="hint">For a problem, the <a href="../docs/index.html">manual</a> often has the answer. The <a href="../legal/index.html#contact">Legal</a> page explains what happens to what you send.</p>
+</article></main>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script src="contact.js" defer></script>

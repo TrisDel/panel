@@ -1,0 +1,38 @@
+{
+  "id": "wifi",
+  "name": "Wi-Fi",
+  "summary": "This machine's Wi-Fi as an access point: the network's name and password, the band and channel, and the devices on it.",
+  "version": "0.1.0",
+  "api_version": 1,
+  "socket": "/run/panel/mod/wifi.sock",
+  "exec": "/usr/local/sbin/panel-mod-wifi-linux",
+  "run_as": "_panel-wifi",
+  "default_off": true,
+  "packages": [
+    "hostapd",
+    "iw",
+    "rfkill"
+  ],
+  "ui": "index.js",
+  "nav": {
+    "section": "network",
+    "order": 45,
+    "find": [
+      "Network name",
+      "Wi-Fi password",
+      "Channel",
+      "Band",
+      "On the Wi-Fi now"
+    ]
+  },
+  "permissions": [
+    {
+      "name": "wifi.access",
+      "summary": "See the Wi-Fi's settings, its password included, and the devices on it."
+    },
+    {
+      "name": "wifi.write",
+      "summary": "Change the Wi-Fi's name, password, band, channel and country."
+    }
+  ]
+}

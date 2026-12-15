@@ -1,0 +1,48 @@
+{
+  "id": "plex",
+  "name": "Plex",
+  "version": "1.43.4",
+  "category": "media",
+  "summary": "Your films, series and music for the Plex apps on TVs and phones, from the same folder as Jellyfin.",
+  "about": "Plex Media Server keeps a library of the films, series and music in a folder you choose, and plays them to the Plex apps on TVs, phones and tablets, and in a browser. It sees the folder read-only. A Plex server belongs to a Plex account: it is linked to yours here, with a code from plex.tv/claim, before its ports open to your network and VPN, and its apps sign in through plex.tv. It starts with its remote access, its searching of your network (local discovery and DLNA), its usage data and its crash reports switched off. Plex still searches your network for devices, which cannot be switched off in Plex, so the panel's firewall drops what it sends to the whole network and keeps those ports closed; from outside, it is reached through the VPN. Transcoding on the graphics chip needs a Plex Pass; without one Plex transcodes on the processor.",
+  "homepage": "https://www.plex.tv",
+  "image": "docker.io/plexinc/pms-docker",
+  "digest": "sha256:e0ab27395614a8e1a4fdf84c6bc60ac664915cfdde70c52d030c7728a1c48e14",
+  "sizes": {"amd64": 154980000, "arm64": 146940000},
+  "dirs": [
+    {"name": "config", "at": "/config"}
+  ],
+  "folders": [
+    {"id": "media", "label": "Your films, series and music", "default": "/srv/media", "at": "/media",
+     "hint": "In Plex, add a library for /media."}
+  ],
+  "ports": [
+    {"name": "Its web page and apps", "proto": "tcp", "port": 32400, "scope": "local", "web": true}
+  ],
+  "closed_ports": [
+    {"name": "Its search for devices on your network (UPnP), which Plex cannot switch off", "proto": "udp", "port": 1901},
+    {"name": "The same search, from ports the kernel picks", "proto": "udp", "port": 0}
+  ],
+  "no_multicast": true,
+  "env": [
+    {"name": "PLEX_MEDIA_SERVER_HOME", "value": "/usr/lib/plexmediaserver"},
+    {"name": "PLEX_MEDIA_SERVER_APPLICATION_SUPPORT_DIR", "value": "/config"},
+    {"name": "PLEX_MEDIA_SERVER_MAX_PLUGIN_PROCS", "value": "6"},
+    {"name": "PLEX_MEDIA_SERVER_INFO_VENDOR", "value": "Docker"},
+    {"name": "HOME", "value": "/config"}
+  ],
+  "entrypoint": "/usr/lib/plexmediaserver/Plex Media Server",
+  "web_path": "/web",
+  "health": {"port": 32400, "path": "/identity"},
+  "addon": "plex",
+  "first_run": true,
+  "memory_high": "75%",
+  "gpu": true,
+  "stale_files": [
+    {"dir": "config", "path": "Plex Media Server/plexmediaserver.pid"}
+  ],
+  "first_files": [
+    {"dir": "config", "path": "Plex Media Server/Preferences.xml",
+     "content": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<Preferences DlnaEnabled=\"0\" GdmEnabled=\"0\" collectUsageData=\"0\" sendCrashReports=\"0\" PublishServerOnPlexOnlineKey=\"0\"/>\n"}
+  ]
+}

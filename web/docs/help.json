@@ -1,0 +1,867 @@
+{
+ "version": "1.227.1",
+ "topics": {
+  "about": {
+   "title": "Maintenance",
+   "page": "docs/maintenance.html",
+   "lead": [
+    {
+     "text": "Maintenance starts with a sentence about what needs doing, and whether panel can be reached from outside. Below that are rows in four groups: Keeping it up to date, Reaching it from outside, Backups and The machine. Click a row to open it."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Updates",
+     "anchor": "updates"
+    },
+    {
+     "title": "Debian's updates",
+     "anchor": "debians-updates"
+    },
+    {
+     "title": "Its name",
+     "anchor": "its-name"
+    },
+    {
+     "title": "Relay",
+     "anchor": "relay"
+    },
+    {
+     "title": "Backups",
+     "anchor": "backups"
+    },
+    {
+     "title": "Restart",
+     "anchor": "restart"
+    }
+   ]
+  },
+  "accounts": {
+   "title": "Accounts",
+   "page": "docs/accounts.html",
+   "lead": [
+    {
+     "text": "The Accounts page starts with who can sign in, for example: \"2 accounts sign in, 1 more is disabled. Anna has no second factor.\" Below that are three sections: Sign in to the panel, Open shares only, and People at home. Click any row to see everything about it."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Accounts that sign in",
+     "anchor": "accounts-that-sign-in"
+    },
+    {
+     "title": "Give the family access",
+     "anchor": "give-the-family-access"
+    },
+    {
+     "title": "A second factor",
+     "anchor": "a-second-factor"
+    },
+    {
+     "title": "Notifications",
+     "anchor": "notifications"
+    },
+    {
+     "title": "Staying signed in",
+     "anchor": "staying-signed-in"
+    },
+    {
+     "title": "SSH",
+     "anchor": "ssh"
+    },
+    {
+     "title": "Open shares only",
+     "anchor": "open-shares-only"
+    },
+    {
+     "title": "People at home",
+     "anchor": "people-at-home"
+    },
+    {
+     "title": "Several panels",
+     "anchor": "several-panels"
+    }
+   ]
+  },
+  "activity": {
+   "title": "Activity",
+   "page": "docs/activity.html",
+   "lead": [
+    {
+     "text": "Activity has three tabs: Recent, Logs and Audit."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Recent",
+     "anchor": "recent"
+    },
+    {
+     "title": "Logs",
+     "anchor": "logs"
+    },
+    {
+     "title": "Audit",
+     "anchor": "audit"
+    }
+   ]
+  },
+  "ap": {
+   "title": "Access points",
+   "page": "docs/access-points.html",
+   "lead": [
+    {
+     "text": "The Access points module looks after MikroTik access points on your network. It sets a new one up, and shows each access point, its Wi-Fi networks, and the devices on them with their signal. It gives your guests a Wi-Fi of their own, and keeps things like TVs and plugs apart from your computers. You can change a network's name, password, channel and width, or switch it on or off. Everything else on the access point you still set up yourself, in its own WebFig or WinBox. The module is off until you switch it on on the Modules page."
+    },
+    {
+     "text": "The page starts with how things are, for example: \"2 access points, 17 devices on them.\" Below that, each access point gets its own section. It shows the access point's name, model, RouterOS version and address, whether it's answering, its networks, and what's connected right now. Home has an Access points card that turns red when one stops answering."
+    }
+   ],
+   "sections": [
+    {
+     "title": "What it works with",
+     "anchor": "what-it-works-with"
+    },
+    {
+     "title": "Add a new access point",
+     "anchor": "add-a-new-access-point"
+    },
+    {
+     "title": "One you don't want to wipe",
+     "anchor": "one-you-dont-want-to-wipe"
+    },
+    {
+     "title": "How panel gets in",
+     "anchor": "how-panel-gets-in"
+    },
+    {
+     "title": "Your Wi-Fi",
+     "anchor": "your-wi-fi"
+    },
+    {
+     "title": "Changing a network",
+     "anchor": "changing-a-network"
+    },
+    {
+     "title": "The devices",
+     "anchor": "the-devices"
+    }
+   ]
+  },
+  "apps": {
+   "title": "Self-hosted",
+   "page": "docs/self-hosted.html",
+   "lead": [
+    {
+     "text": "Self-hosted runs apps from panel's catalogue. Each app runs in its own container. The module is off until you switch it on on the Modules page. That also installs Podman, the program that runs the containers."
+    },
+    {
+     "text": "The page starts with how the apps are doing, for example: \"2 of 3 apps running. Jellyfin has an update.\" Below that are your installed apps, Now playing while Jellyfin is playing something, Kept from removed apps, and the catalogue."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Watch your films with Jellyfin",
+     "anchor": "watch-your-films-with-jellyfin"
+    },
+    {
+     "title": "The catalogue",
+     "anchor": "the-catalogue"
+    },
+    {
+     "title": "Installing",
+     "anchor": "installing"
+    },
+    {
+     "title": "An installed app",
+     "anchor": "an-installed-app"
+    },
+    {
+     "title": "Newer versions",
+     "anchor": "newer-versions"
+    },
+    {
+     "title": "The apps",
+     "anchor": "the-apps"
+    }
+   ]
+  },
+  "dhcp": {
+   "title": "DHCP",
+   "page": "docs/dhcp.html",
+   "lead": [
+    {
+     "text": "When a device joins your network, the router gives it an address. The page starts with how that's going, for example: \"23 devices have one now, of the 201 there are. 4 always get the same one.\""
+    }
+   ],
+   "sections": [
+    {
+     "title": "Devices",
+     "anchor": "devices"
+    },
+    {
+     "title": "Settings",
+     "anchor": "settings"
+    }
+   ]
+  },
+  "dns": {
+   "title": "DNS",
+   "page": "docs/dns.html",
+   "lead": [
+    {
+     "text": "When a device looks up a name, like a website's, the router answers it. If the name is on a block list, the router blocks it. Anything else, it asks a DNS server on the internet. The page starts with a sentence about today, for example: \"Today 12,400 questions, 2,310 blocked as ads and trackers. Asked onwards encrypted, through Cloudflare and Quad9 — both answering well.\" Below that are the tabs Today, Blocking, Names here and Settings."
+    },
+    {
+     "text": "On a router, two programs share the work. Unbound answers every lookup, blocks what's on the lists, and asks the internet. dnsmasq hands out addresses and knows the names of the devices at home, and Unbound asks it for those. You don't have to set anything up for this. The Router module installs Unbound with everything else it needs. A router that ran panel before 1.201.0 gets it with the update. Until then, dnsmasq does it all, the way it used to."
+    },
+    {
+     "text": "Unbound loads the block lists without stopping. Big lists used to make dnsmasq stop answering for a while every time they were refreshed, and sometimes it didn't come back. That's what this fixes."
+    },
+    {
+     "text": "Devices on the Isolated and Guest networks get ads blocked too. They can't look up the names of the devices at home."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Today",
+     "anchor": "today"
+    },
+    {
+     "title": "Blocking",
+     "anchor": "blocking"
+    },
+    {
+     "title": "Names here",
+     "anchor": "names-here"
+    },
+    {
+     "title": "Settings",
+     "anchor": "settings"
+    }
+   ]
+  },
+  "fleet": {
+   "title": "Your panels at a glance",
+   "page": "docs/fleet.html",
+   "lead": [
+    {
+     "text": "Once this panel is paired with another, you can see all your panels together in two places. Home has a line for each one, under Other panels. And Settings › Other panels starts with a card for each. This panel comes first, then the paired ones, then the ones seen through them. Until 1.202.0 this was a page of its own, called Fleet, in the menu."
+    },
+    {
+     "text": "The line above the cards says how they're doing, like \"3 panels, all working.\" Or it says which ones need a look and which aren't answering."
+    },
+    {
+     "text": "Each panel gets a card. The card shows its name, and a line for each job it does. For a router, that's the internet and how many devices are online. For a NAS, the disks and how much space is free. For Self-hosted, how many apps are running. A line turns amber when something's wrong, and says what. If something's wrong that none of those lines cover, it gets a line of its own. Below that you'll see what kind of machine it is, its version, and how long it's been up."
+    },
+    {
+     "text": "A whole card turns amber when that panel needs attention or has stopped answering. A panel that isn't answering says since when. The tag on each card says how it's reached: This panel, Paired, Shares accounts, or Through followed by the panel it's seen through."
+    }
+   ],
+   "sections": [
+    {
+     "title": "A panel's card, opened",
+     "anchor": "a-panels-card-opened"
+    },
+    {
+     "title": "Requests",
+     "anchor": "requests"
+    },
+    {
+     "title": "A share from the NAS",
+     "anchor": "a-share-from-the-nas"
+    },
+    {
+     "title": "Backups to the NAS",
+     "anchor": "backups-to-the-nas"
+    },
+    {
+     "title": "Who sees it",
+     "anchor": "who-sees-it"
+    }
+   ]
+  },
+  "fw": {
+   "title": "Firewall",
+   "page": "docs/firewall.html",
+   "lead": [
+    {
+     "text": "The Firewall page says whether the firewall is on, what may come in from the internet, and how many devices are blocked from something. Below that are four tabs: Rules, Put in order, Port forwards and Settings."
+    },
+    {
+     "text": "Every change here has to be kept before it stays."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Rules",
+     "anchor": "rules"
+    },
+    {
+     "title": "Put in order",
+     "anchor": "put-in-order"
+    },
+    {
+     "title": "Port forwards",
+     "anchor": "port-forwards"
+    },
+    {
+     "title": "Settings",
+     "anchor": "settings"
+    },
+    {
+     "title": "On a machine that is not a router",
+     "anchor": "on-a-machine-that-is-not-a-router"
+    }
+   ]
+  },
+  "home": {
+   "title": "Home",
+   "page": "docs/home.html",
+   "lead": [
+    {
+     "text": "Home tells you how things are in one sentence, like \"Everything is fine.\" or \"Two things need a look.\" The line under it says whether the internet is up and who's home. Below that you'll find four tiles, what's worth a look, the traffic, what happened today, and your other panels."
+    },
+    {
+     "text": "While panel is still waiting for the machine to answer, Home shows grey shapes where everything will go, and doesn't say anything yet."
+    }
+   ],
+   "sections": [
+    {
+     "title": "The tiles",
+     "anchor": "the-tiles"
+    },
+    {
+     "title": "Worth a look",
+     "anchor": "worth-a-look"
+    },
+    {
+     "title": "Traffic",
+     "anchor": "traffic"
+    },
+    {
+     "title": "Today",
+     "anchor": "today"
+    },
+    {
+     "title": "Other panels",
+     "anchor": "other-panels"
+    }
+   ]
+  },
+  "household": {
+   "title": "Household",
+   "page": "docs/household.html",
+   "lead": [
+    {
+     "text": "The household page is for the people who live with panel but don't run it. It tells them whether everything at home is working and who's home, and gives them a few safe buttons. Give someone the household role on the Accounts page. This page then opens when they sign in, and it's at the top of their menu."
+    },
+    {
+     "text": "An administrator on a router finds the page in the menu, after Network."
+    },
+    {
+     "text": "They can also look at Home, Network, NAS, Self-hosted, Activity's Recent tab and Status, to see how things are. Those pages don't give them anything to press. The only changes they can make are the ones on this page. Accounts, the logs, the audit trail, the VPN and Maintenance aren't for them."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Is everything working",
+     "anchor": "is-everything-working"
+    },
+    {
+     "title": "Set up the household",
+     "anchor": "set-up-the-household"
+    },
+    {
+     "title": "The people",
+     "anchor": "the-people"
+    },
+    {
+     "title": "Pausing the internet",
+     "anchor": "pausing-the-internet"
+    },
+    {
+     "title": "Schedules",
+     "anchor": "schedules"
+    },
+    {
+     "title": "Daily internet time",
+     "anchor": "daily-internet-time"
+    },
+    {
+     "title": "Grown-ups and children",
+     "anchor": "grown-ups-and-children"
+    },
+    {
+     "title": "Devices left out of a person's rules",
+     "anchor": "devices-left-out-of-a-persons-rules"
+    },
+    {
+     "title": "Around the house",
+     "anchor": "around-the-house"
+    },
+    {
+     "title": "Asking for more time",
+     "anchor": "asking-for-more-time"
+    }
+   ]
+  },
+  "install": {
+   "title": "Installing on a generic x86 PC",
+   "page": "docs/install-pc.html",
+   "lead": [
+    {
+     "text": "On a generic x86 PC (any 64-bit Intel or AMD machine), panel starts from a USB stick. It runs from memory and doesn't change anything on the machine. So you can try it first. For example, check that the network ports work and see which addresses they get. When you're happy, install it onto a disk from your browser."
+    },
+    {
+     "text": "The same image runs in a virtual machine. See Installing in a virtual machine."
+    }
+   ],
+   "sections": [
+    {
+     "title": "The stick",
+     "anchor": "the-stick"
+    },
+    {
+     "title": "Starting from it",
+     "anchor": "starting-from-it"
+    },
+    {
+     "title": "Installing onto a disk",
+     "anchor": "installing-onto-a-disk"
+    }
+   ]
+  },
+  "maint": {
+   "title": "Maintenance",
+   "page": "docs/maintenance.html",
+   "lead": [
+    {
+     "text": "Maintenance starts with a sentence about what needs doing, and whether panel can be reached from outside. Below that are rows in four groups: Keeping it up to date, Reaching it from outside, Backups and The machine. Click a row to open it."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Updates",
+     "anchor": "updates"
+    },
+    {
+     "title": "Debian's updates",
+     "anchor": "debians-updates"
+    },
+    {
+     "title": "Its name",
+     "anchor": "its-name"
+    },
+    {
+     "title": "Relay",
+     "anchor": "relay"
+    },
+    {
+     "title": "Backups",
+     "anchor": "backups"
+    },
+    {
+     "title": "Restart",
+     "anchor": "restart"
+    }
+   ]
+  },
+  "modules": {
+   "title": "Modules",
+   "page": "docs/modules.html",
+   "lead": [
+    {
+     "text": "A module is one job the machine does. The Modules page lists them in the same groups as the menu: Network, Storage, Self-hosted and This machine. At the top, a line says how many are on and if anything needs a look."
+    },
+    {
+     "text": "Each row says whether the module is On, Off, Not installed or Always on, and what it needs. Click a row to open it. You'll find Enable, Disable, Install and Remove there."
+    }
+   ],
+   "sections": [
+    {
+     "title": "The modules",
+     "anchor": "the-modules"
+    },
+    {
+     "title": "Switching one on",
+     "anchor": "switching-one-on"
+    },
+    {
+     "title": "Make panel your router",
+     "anchor": "make-panel-your-router"
+    },
+    {
+     "title": "Switching the router off",
+     "anchor": "switching-the-router-off"
+    },
+    {
+     "title": "Choose what this machine is for…",
+     "anchor": "choose-what-this-machine-is-for"
+    }
+   ]
+  },
+  "nas": {
+   "title": "NAS",
+   "page": "docs/nas.html",
+   "lead": [
+    {
+     "text": "The NAS module shows the disks plugged into the machine, and shares folders on them with your computers. It's off until you switch it on on the Modules page."
+    },
+    {
+     "text": "The page starts with how your disks are and who's using the shares, for example: \"Both disks are well, 1.2T free. anna and ben are using the shares.\" Below that you'll find Shares, the disks panel uses, their Earlier versions, and any disks that are plugged in but not used."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Share folders with the family",
+     "anchor": "share-folders-with-the-family"
+    },
+    {
+     "title": "Shares",
+     "anchor": "shares"
+    },
+    {
+     "title": "Accounts for shares only",
+     "anchor": "accounts-for-shares-only"
+    },
+    {
+     "title": "The disks",
+     "anchor": "the-disks"
+    },
+    {
+     "title": "Mirrors",
+     "anchor": "mirrors"
+    },
+    {
+     "title": "The monthly check",
+     "anchor": "the-monthly-check"
+    },
+    {
+     "title": "Earlier versions",
+     "anchor": "earlier-versions"
+    },
+    {
+     "title": "Backups of other panels",
+     "anchor": "backups-of-other-panels"
+    }
+   ]
+  },
+  "net": {
+   "title": "Network",
+   "page": "docs/network.html",
+   "lead": [
+    {
+     "text": "The Network page opens on What's happening. It shows what each device is doing on the internet right now, in plain words: \"Living room TV · Watching Netflix · ↓ 5.8 Mb/s\". Anything panel doesn't recognise comes first, in amber. The other tabs are Devices, The line and Open to the network."
+    }
+   ],
+   "sections": [
+    {
+     "title": "What's happening",
+     "anchor": "whats-happening"
+    },
+    {
+     "title": "Blocking one device from one thing",
+     "anchor": "blocking-one-device-from-one-thing"
+    },
+    {
+     "title": "Devices",
+     "anchor": "devices"
+    },
+    {
+     "title": "Ports",
+     "anchor": "ports"
+    },
+    {
+     "title": "Networks",
+     "anchor": "networks"
+    },
+    {
+     "title": "Sharing the line",
+     "anchor": "sharing-the-line"
+    },
+    {
+     "title": "Open to the network",
+     "anchor": "open-to-the-network"
+    },
+    {
+     "title": "On a machine that is not a router",
+     "anchor": "on-a-machine-that-is-not-a-router"
+    }
+   ]
+  },
+  "panels": {
+   "title": "Panels",
+   "page": "docs/panels.html",
+   "lead": [
+    {
+     "text": "You can run panel on one box that does everything, or on several boxes: a router, a NAS and an app server, for example. Panels on the same network find each other. Once you pair them, they work as one. They share one list of accounts, every box's problems show up on each Home, and you can manage any box from any other. Panels in different places find each other through a relay."
+    },
+    {
+     "text": "This page is under Settings › Other panels. At the top, once you have another panel, are the cards showing how each one is doing. Below them you pair panels and share accounts. It also lists every request between this panel and the others. Home shows a line for each panel too."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Pair two panels",
+     "anchor": "pair-two-panels"
+    },
+    {
+     "title": "Seen through another panel",
+     "anchor": "seen-through-another-panel"
+    },
+    {
+     "title": "Sharing accounts",
+     "anchor": "sharing-accounts"
+    },
+    {
+     "title": "Managing another panel",
+     "anchor": "managing-another-panel"
+    },
+    {
+     "title": "Phones",
+     "anchor": "phones"
+    },
+    {
+     "title": "One update for all",
+     "anchor": "one-update-for-all"
+    },
+    {
+     "title": "This panel",
+     "anchor": "this-panel"
+    }
+   ]
+  },
+  "profiles": {
+   "title": "Getting started",
+   "page": "docs/getting-started.html",
+   "lead": [
+    {
+     "text": "A fresh machine doesn't do anything on its own. After you sign in for the first time, you choose what it's for. You can change that later on the Modules page."
+    }
+   ],
+   "sections": [
+    {
+     "title": "What it can be",
+     "anchor": "what-it-can-be"
+    },
+    {
+     "title": "Several boxes, managed as one",
+     "anchor": "several-boxes-managed-as-one"
+    },
+    {
+     "title": "What it runs on",
+     "anchor": "what-it-runs-on"
+    },
+    {
+     "title": "The first sign-in",
+     "anchor": "the-first-sign-in"
+    },
+    {
+     "title": "Changes that wait to be kept",
+     "anchor": "changes-that-wait-to-be-kept"
+    },
+    {
+     "title": "Next",
+     "anchor": "next"
+    }
+   ]
+  },
+  "settings": {
+   "title": "The pages",
+   "page": "docs/the-interface.html",
+   "lead": [
+    {
+     "text": "Every page works the same way. At the top, a heading tells you how things are. The line under it gives the details. Below that are rows, grouped in sections."
+    },
+    {
+     "text": "Each section's heading has an icon with its own colour. The same thing always has the same colour: storage is green, disks are purple, shares are pink, apps are violet, and this panel is orange. Amber only ever means something needs a look."
+    },
+    {
+     "text": "Click a row to open a drawer with the rest: everything panel knows about it, and what you can do. panel never changes anything unless you press a button that says what it does."
+    }
+   ],
+   "sections": [
+    {
+     "title": "The menu",
+     "anchor": "the-menu"
+    },
+    {
+     "title": "The search",
+     "anchor": "the-search"
+    },
+    {
+     "title": "Drawers",
+     "anchor": "drawers"
+    },
+    {
+     "title": "Help",
+     "anchor": "help"
+    },
+    {
+     "title": "The bands at the top",
+     "anchor": "the-bands-at-the-top"
+    },
+    {
+     "title": "Your account",
+     "anchor": "your-account"
+    }
+   ]
+  },
+  "speed": {
+   "title": "Wi-Fi speed",
+   "page": "docs/wifi-speed.html",
+   "lead": [
+    {
+     "text": "The Wi-Fi speed page, under Network, tests how fast the device you're using reaches panel, over the Wi-Fi it's on right now. It doesn't test the internet. Home already says how your internet line is doing."
+    },
+    {
+     "text": "Press Test. A small window opens and the test runs there, over plain HTTP: the panel's encrypted page would slow it down (on a NanoPi R5S it stopped around 350 Mbit/s where the Wi-Fi did 650). Only random data travels over it, with a ticket that lasts three minutes and works only from your device's address. Allow pop-ups for the panel if your browser asks. The test takes about 15 seconds:"
+    },
+    {
+     "item": "The response time, five times."
+    },
+    {
+     "item": "The download speed: panel sends random data on four streams together for six seconds."
+    },
+    {
+     "item": "The upload speed: the same, the other way."
+    },
+    {
+     "text": "The result says the download speed in a few words:"
+    },
+    {
+     "text": "When panel knows how fast your internet line is, the result also says whether the Wi-Fi here keeps up with it."
+    },
+    {
+     "text": "The window says the result and keeps it. Press Done to close it: the Wi-Fi speed page then shows the result too."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Where you were",
+     "anchor": "where-you-were"
+    },
+    {
+     "title": "In the app",
+     "anchor": "in-the-app"
+    },
+    {
+     "title": "Good to know",
+     "anchor": "good-to-know"
+    }
+   ]
+  },
+  "sys": {
+   "title": "Status",
+   "page": "docs/status.html",
+   "lead": [
+    {
+     "text": "Status is about the machine itself. It starts with a sentence. That's either what needs a look, or something like \"Everything is fine: 41 °C, memory 23% used, storage 51% full. Up for 12d 3h.\" Below that are the sections."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Needs a look",
+     "anchor": "needs-a-look"
+    },
+    {
+     "title": "Storage",
+     "anchor": "storage"
+    },
+    {
+     "title": "Memory and processor, and what is using it",
+     "anchor": "memory-and-processor-and-what-is-using-it"
+    },
+    {
+     "title": "The checks",
+     "anchor": "the-checks"
+    },
+    {
+     "title": "Internet outages",
+     "anchor": "internet-outages"
+    },
+    {
+     "title": "Containers",
+     "anchor": "containers"
+    },
+    {
+     "title": "The machine",
+     "anchor": "the-machine"
+    }
+   ]
+  },
+  "vpn": {
+   "title": "VPN",
+   "page": "docs/vpn.html",
+   "lead": [
+    {
+     "text": "The VPN module runs a WireGuard tunnel. Once it's set up, your phone or laptop can reach your home network from anywhere, as if it were at home. You switch it on and off on the Modules page."
+    },
+    {
+     "text": "The page starts with how the tunnel is doing, for example: \"The tunnel is up: devices dial in on UDP 51820. 2 of 3 devices seen in the last few minutes.\" Below that you'll find the devices, Over the tunnel, and the settings."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Reach home from your phone",
+     "anchor": "reach-home-from-your-phone"
+    },
+    {
+     "title": "Send devices over a VPN provider",
+     "anchor": "send-devices-over-a-vpn-provider"
+    },
+    {
+     "title": "Devices that dial in",
+     "anchor": "devices-that-dial-in"
+    },
+    {
+     "title": "Dialing out instead",
+     "anchor": "dialing-out-instead"
+    },
+    {
+     "title": "Over the tunnel",
+     "anchor": "over-the-tunnel"
+    },
+    {
+     "title": "More than one tunnel",
+     "anchor": "more-than-one-tunnel"
+    },
+    {
+     "title": "Settings",
+     "anchor": "settings"
+    },
+    {
+     "title": "Switching it off",
+     "anchor": "switching-it-off"
+    }
+   ]
+  },
+  "wifi": {
+   "title": "Wi-Fi",
+   "page": "docs/wifi.html",
+   "lead": [
+    {
+     "text": "The Wi-Fi module turns the machine's radio into an access point. That works with a Raspberry Pi 4's radio, or any other radio that can do it. It's off until you switch it on on the Modules page, which also installs what it needs."
+    },
+    {
+     "text": "The page starts with how your Wi-Fi is doing, for example: \"“Thuis” is on, 5 GHz. 4 devices are on it.\" Below that you'll find the card to join it, the devices that are on it with how good their signal is, and the settings."
+    }
+   ],
+   "sections": [
+    {
+     "title": "Joining it",
+     "anchor": "joining-it"
+    },
+    {
+     "title": "Settings",
+     "anchor": "settings"
+    },
+    {
+     "title": "With the router",
+     "anchor": "with-the-router"
+    }
+   ]
+  }
+ }
+}

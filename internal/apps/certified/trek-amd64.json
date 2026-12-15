@@ -1,0 +1,41 @@
+{
+  "app": "trek",
+  "version": "4.1.1",
+  "digest": "sha256:01d217fa047414b73e2132f7737703d7d39b1f468f670f804e801f5e327837f4",
+  "arch": "amd64",
+  "image": "2914263eda5309fd870f4abd5ebc83b79671d9bc207be7b45771001cf7c4747f",
+  "panel": "1.121.0",
+  "podman": "5.4.2",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "at": "2026-10-03T08:03:45Z",
+  "passed": true,
+  "checks": [
+    {
+      "name": "Its image is for this machine",
+      "ok": true,
+      "detail": "amd64, image 2914263eda53"
+    },
+    {
+      "name": "It starts and answers its health check",
+      "ok": true
+    },
+    {
+      "name": "It starts again after being stopped",
+      "ok": true
+    },
+    {
+      "name": "Nothing in it runs as root",
+      "ok": true,
+      "detail": "2 process(es), as uid 65534"
+    },
+    {
+      "name": "It has no capabilities and cannot gain any",
+      "ok": true
+    },
+    {
+      "name": "It listens only on the ports its recipe opens",
+      "ok": true,
+      "detail": "on tcp/3000"
+    }
+  ]
+}

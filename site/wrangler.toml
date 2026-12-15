@@ -1,0 +1,20 @@
+# The website, on a Cloudflare Worker (1.174.0): `make publish` deploys
+# dist/site here, after the downloads are in their bucket. The Worker is
+# the operator's, "panel-site".
+#
+# Since 1.181.0 it answers the contact form too (worker/contact.js): it
+# needs Email Routing on the site's domain, the operator's address
+# verified there, and three secrets -- CONTACT_TO, CONTACT_FROM and
+# TURNSTILE_SECRET, set with `wrangler secret put` (see README, "The
+# website's contact form"). No address is written here.
+name = "panel-site"
+main = "worker/index.js"
+compatibility_date = "2026-06-01"
+
+[assets]
+directory = "../dist/site"
+binding = "ASSETS"
+
+# Any verified address of the account: which one is the CONTACT_TO secret.
+[[send_email]]
+name = "MAIL"

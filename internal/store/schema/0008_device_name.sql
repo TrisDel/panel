@@ -1,0 +1,16 @@
+-- The name a device gave over DHCP, on the panel's own device record.
+--
+-- The record had everything about a device except what it is called: MAC,
+-- address, interface, when it was first and last seen. So any page that is
+-- not the Clients card could show an address and a MAC and nothing a
+-- person would recognise -- which is what the split-tunnelling picker
+-- would have been, a list of bare addresses to choose between.
+--
+-- It comes from the device itself, over DHCP, so it is neither unique nor
+-- trustworthy. It is a label and every page uses it as one; nothing keys
+-- on it.
+--
+-- Nullable with no default: a device that has never given a name is
+-- different from one that gave an empty one, and the upsert leaves the
+-- stored name alone when the sighting carries none.
+ALTER TABLE net_device_seen ADD COLUMN name TEXT;

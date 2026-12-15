@@ -1,0 +1,41 @@
+{
+  "app": "syncthing",
+  "version": "2.1.5",
+  "digest": "sha256:397aa00b92b48d65540ea3ae3cbf271b87bdccbe07a0b7bd7d2debc3a7b29138",
+  "arch": "arm64",
+  "image": "f4ec444f2304a481aed3652698fcc5accd625a0990b7b4e2da560af22b8dc2fe",
+  "panel": "1.109.0",
+  "podman": "5.4.2",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "at": "2026-09-30T12:56:55Z",
+  "passed": true,
+  "checks": [
+    {
+      "name": "Its image is for this machine",
+      "ok": true,
+      "detail": "arm64, image f4ec444f2304"
+    },
+    {
+      "name": "It starts and answers its health check",
+      "ok": true
+    },
+    {
+      "name": "It starts again after being stopped",
+      "ok": true
+    },
+    {
+      "name": "Nothing in it runs as root",
+      "ok": true,
+      "detail": "2 process(es), as uid 65534"
+    },
+    {
+      "name": "It has no capabilities and cannot gain any",
+      "ok": true
+    },
+    {
+      "name": "It listens only on the ports its recipe opens",
+      "ok": true,
+      "detail": "on tcp/22000, tcp/8384, udp/21027, udp/22000; sending from ports the kernel chose: udp/33127, udp/38764, udp/44012, udp/45311, udp/46467, udp/54461, udp/55083, udp/60050"
+    }
+  ]
+}

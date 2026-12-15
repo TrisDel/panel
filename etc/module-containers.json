@@ -1,0 +1,30 @@
+{
+  "id": "containers",
+  "name": "Containers",
+  "summary": "Podman, which Apps runs its apps in. Switched on and off with Apps; what it runs is on the Status page.",
+  "version": "0.1.0",
+  "api_version": 1,
+  "socket": "/run/panel/mod/containers.sock",
+  "exec": "/usr/local/sbin/panel-mod-containers-linux",
+  "run_as": "_panel-containers",
+  "hidden": true,
+  "default_off": true,
+  "packages": [
+    "podman"
+  ],
+  "ui": "index.js",
+  "nav": {
+    "section": "apps",
+    "order": 90
+  },
+  "permissions": [
+    {
+      "name": "containers.access",
+      "summary": "See the containers running on this machine and what they use."
+    },
+    {
+      "name": "containers.manage",
+      "summary": "Start, stop and restart the containers the panel runs."
+    }
+  ]
+}

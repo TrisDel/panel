@@ -1,0 +1,19 @@
+caption: A home with a box for each job, each running panel
+grid:
+  phone      relay     .
+  internet   router    devices
+  .          nas       apps
+phone [outside]: You, away | any browser
+relay [outside]: panel-relay | a small rented server
+internet [outside]: The internet | your provider
+router [panel]: Router | names, addresses, Wi-Fi
+devices: Your devices | laptops, phones, the TV
+nas [panel]: NAS | disks and shares
+apps [panel]: App box | Jellyfin, Syncthing
+phone -> relay: by its name
+router -> relay: connects out
+internet <-> router
+router <-> devices
+router <-> nas
+nas -> apps: a share
+group At home: router devices nas apps

@@ -1,0 +1,145 @@
+.Dd October 3, 2026
+.Dt PANELCTL 1
+.Os
+.Sh NAME
+.Nm panelctl
+.Nd administer the panel from the console
+.Sh SYNOPSIS
+.Nm
+.Op Fl f Ar file
+.Ar command Op Ar argument ...
+.Sh DESCRIPTION
+.Nm
+manages panel accounts and roles without going through the interface, so that
+the first account, and any recovery from a lockout, does not depend on the
+interface being reachable.
+It reads the database directly and must run as the account named by
+.Ic panel_user .
+.Pp
+The commands are as follows:
+.Bl -tag -width Ds
+.It Cm user add Ar name Oo Fl roles Ar list Oc Oo Fl display Ar name Oc
+Create an account.
+The password is read from the terminal without echo, or from standard input
+when there is no terminal.
+It must be at least twelve characters.
+.It Cm user list
+List accounts with their roles and state.
+.It Cm user passwd Ar name
+Set a password.
+.It Cm user roles Ar name Ar role Ns Oo , Ns Ar role ... Oc
+Replace an account's roles.
+.It Cm user disable Ar name , Cm user enable Ar name
+Disabling an account ends its sessions immediately.
+.It Cm user totp Ar name
+Enrol a second factor and print the secret and its
+.Ar otpauth
+URI.
+.It Cm user totp-remove Ar name
+Take an account's second factor away, for a lost phone: it signs in with
+the password alone until one is set up again (Your account, on the page).
+.It Cm role list
+List roles and the permissions they carry.
+.It Cm role grant Ar role Ar permission ...
+.It Cm role revoke Ar role Ar permission ...
+Installing a module creates permissions no role holds yet; this is how they are
+handed out.
+A permission is dotted, and may end in
+.Sq **
+to cover everything beneath it.
+.It Cm bundle make Fl module Ar id Fl suite Ar codename Fl arch Ar arch Oo Fl mirror Ar url Oc Oo Fl components Ar list Oc Oo Fl packages Ar list Oc Oo Fl o Ar file Oc
+Copy a module's packages, and what they depend on, from a Debian mirror
+into a bundle for a device without internet.
+Run it anywhere that reaches the mirror, for the device's Debian release
+and architecture, and upload the file on that device's Modules page.
+Nothing is signed here: the bundle carries Debian's own signed index,
+which the device checks against its Debian archive keys.
+Needs no configuration file and no database.
+.It Cm certify Ar app Op Fl o Ar file
+Run an app from the catalogue as the panel would run it \(em the same
+podman arguments as its unit, as
+.Li nobody ,
+in folders under
+.Pa /srv
+removed afterwards \(em and check it: its image is for this machine, it
+answers its health check, nothing in it runs as root or has a capability,
+it listens only on the ports its recipe opens, and it starts again after
+being stopped.
+The report is written to
+.Ar file ,
+by default
+.Pa <app>-<arch>.json
+in the current directory; an app is offered on an architecture once a
+report that passed ships in the release.
+Run as root, with rootful podman, and with the app's ports free: stop the
+installed app on the Self-hosted page first.
+Exits non-zero when a check fails.
+Needs no configuration file and no database.
+.It Cm install Oo Ar disk Oo Fl -confirm Ar disk Oc Oc
+Copy the running system onto a disk, which is erased.
+Without an argument it lists the disks; the device this system runs from
+is marked and refused.
+The layout follows the way the machine starts: an EFI partition for UEFI,
+a BIOS boot partition otherwise, or, on a board whose card carries a
+U-Boot for it in
+.Pa /usr/lib/panel-uboot
+(the NanoPi R5S), that U-Boot at 32 KiB and one root partition from
+16 MiB, started through
+.Pa /boot/extlinux/extlinux.conf ;
+only onto an eMMC or a card, which is all the board's boot ROM reads.
+The U-Boot is written only to the board its
+.Pa compatible
+file names, and only when it matches its sha256.
+The device name must be typed to confirm;
+.Fl -confirm
+gives it instead of the prompt, which is how the install page in the
+browser has the installer run it (1.139.0).
+Root's password is locked on the disk.
+.It Cm audit tail Op Fl n Ar count
+Show the most recent entries in the audit trail.
+.It Cm restore status
+Whether a restore is waiting to be kept, what it replaced, and how many
+times the panel has started since; and where switching its modules is
+(since 1.146.0): switched when the panel next starts, being switched,
+switched as the backup has them, or back as they were after an undo, with
+any module that would not switch and why.
+.It Cm restore confirm
+Keep a restore that is waiting.
+The snapshot from before it stays, so it can still be reverted.
+.It Cm restore revert
+Undo a restore now, kept or not: the files, then the accounts.
+The modules it switched are switched back by the broker, at once if it
+is running or when it next starts.
+.It Cm restore boot-check
+For the service unit: undoes a restore nobody kept on the second start
+after it.
+Nothing else undoes one.
+.El
+.Pp
+Changes that would leave no enabled account able to administer the panel are
+refused.
+.Sh EXAMPLES
+Create the first administrator:
+.Pp
+.Dl # panelctl user add admin -roles admin
+.Pp
+Let operators see the system module, which installing it does not grant:
+.Pp
+.Dl # panelctl role grant operator "sys.**"
+.Pp
+A VPN bundle for a Raspberry Pi running Debian 13:
+.Bd -literal -offset indent
+panelctl bundle make -module vpn -suite trixie -arch arm64
+.Ed
+Certify Jellyfin on this machine, with the installed one stopped:
+.Pp
+.Dl # panelctl certify jellyfin
+.Pp
+Move a NanoPi R5S's system from its card onto its eMMC:
+.Bd -literal -offset indent
+panelctl install
+panelctl install /dev/mmcblk1
+.Ed
+.Sh SEE ALSO
+.Xr panel.conf 5 ,
+.Xr panel-masterd 8

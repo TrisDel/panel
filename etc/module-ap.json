@@ -1,0 +1,47 @@
+{
+  "id": "ap",
+  "name": "Access points",
+  "summary": "MikroTik access points: a new one set up, their Wi-Fi networks and the devices on them, and each network's name, password, channel and width.",
+  "version": "0.1.0",
+  "api_version": 1,
+  "socket": "/run/panel/mod/ap.sock",
+  "exec": "/usr/local/sbin/panel-mod-ap-linux",
+  "run_as": "_panel-ap",
+  "default_off": true,
+  "ui": "index.js",
+  "nav": {
+    "section": "network",
+    "order": 46,
+    "find": [
+      "Access points",
+      "MikroTik",
+      "Add an access point",
+      "Set up a new access point",
+      "CAP mode",
+      "Network name",
+      "Wi-Fi password",
+      "Channel"
+    ]
+  },
+  "permissions": [
+    {
+      "name": "ap.access",
+      "summary": "See the access points, their Wi-Fi networks with their passwords, and the devices on them."
+    },
+    {
+      "name": "ap.write",
+      "summary": "Add, set up and forget access points, and change their Wi-Fi networks' names, passwords, channels and widths."
+    }
+  ],
+  "cards": [
+    {
+      "id": "aps",
+      "type": "status",
+      "title": "Access points",
+      "link": "m/ap",
+      "every": 30,
+      "perm": "ap.access",
+      "private": true
+    }
+  ]
+}

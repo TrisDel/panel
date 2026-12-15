@@ -1,0 +1,115 @@
+.Dd October 10, 2026
+.Dt PANEL-API 8
+.Os
+.Sh NAME
+.Nm panel-api
+.Nd panel interface
+.Sh SYNOPSIS
+.Nm
+.Op Fl v
+.Op Fl f Ar file
+.Sh DESCRIPTION
+.Nm
+serves the panel's interface and its HTTP API.
+It is started by
+.Xr panel-masterd 8
+and is not ordinarily run by hand.
+.Pp
+It holds no privilege.
+It reaches the system only by asking
+.Xr panel-brokerd 8 ,
+and runs as its own unprivileged account.
+Since 1.92.3 it is also confined with Landlock, on every thread: it may
+read and write only the files it needs \(em its database, the web files,
+its sockets and certificates, the release spool under
+.Ic upgrade_dir
+and a few more \(em and nothing else on the machine.
+Landlock confines files, not the network: it still makes the connections
+it needs, to the blocklists, the owner list, the other panels, a relay
+and, since 1.174.0, the download site.
+On a kernel without Landlock, or with
+.Ic api_unveil No = Cm no
+in
+.Xr panel.conf 5 ,
+it runs unconfined and logs a warning saying so at startup.
+.Pp
+Since 1.151.0 it also stays connected to a relay the panel joined
+(Maintenance, Relay), and serves what the relay passes on as any other
+connection: a browser from outside, only while From outside is on, and
+the other panels that joined it, for the fleet.
+See
+.Xr panel-relay 8 .
+.Pp
+The manual is served under
+.Pa /docs/ ,
+from
+.Ic web_dir ,
+to anybody: the pages a browser opens and
+.Pa /docs/help.json ,
+each page's part of it that the ? beside a page's heading shows.
+It is the manual of the version running.
+.Pp
+Requests under
+.Pa /api/m/ Ns Aq Ar id
+are passed to that module's daemon.
+Events published by modules are read from their sockets and delivered to
+browsers over a single stream per session, so the number of connections does
+not grow with the number of modules.
+.Pp
+To a panel it is paired with it answers on the same port, over TLS with
+pinned keys, under
+.Pa /fleet/v1/ .
+A release uploaded is kept beside the upload spool; once this panel runs it
+and it is kept, a panel sharing accounts with this one may fetch it there and
+stage it, to be installed when somebody on that panel agrees.
+.Pp
+A phone running the panel's app is paired by signing in to it with an
+account, and is given a token of its own, once; only its fingerprint is
+kept.
+The app swaps the token for an ordinary session at
+.Pa /api/session/device ,
+for
+.Ic session_ttl ,
+and the phone is listed on the Panels page, where it is revoked.
+.Pp
+It keeps the household's pause schedules and every fifteen seconds, in the
+machine's own clock, pauses what they pause and resumes what they no longer
+do, through
+.Xr panel-brokerd 8 ,
+as
+.Dq (schedule) ;
+a pause somebody made is left alone.
+Once a minute it reads what the devices under a daily internet time have
+sent, counts a minute used for each one that sent 120 packets or more, and
+pauses those whose time is used up until midnight, as
+.Dq (allowance) .
+Every thirty seconds it takes a closer look: the line's loss and delay as
+the net module's echoes found them, a name asked of the router's DNS, the
+uplink's and the home network's cables, and the machine's load,
+temperature, memory and disks \(em a disk gone read-only, or one ext4 has
+counted errors on, among them; the household page, the Status page and
+Home's Health card show the result, and Activity a problem's start and
+end.
+.Pp
+The options are as follows:
+.Bl -tag -width Ds
+.It Fl f Ar file
+Read configuration from
+.Ar file .
+.It Fl v
+Print the version and exit.
+.El
+.Sh FILES
+.Bl -tag -width "/var/db/panel/upgrade/spool/release.tar.gz" -compact
+.It Pa /var/db/panel/upgrade/spool/release.tar.gz
+The release last uploaded or fetched, kept to pass on.
+.It Pa /var/db/panel/upgrade/spool/release.json
+Its version, architecture, size and SHA-256.
+.It Pa /var/db/panel/upgrade/spool/fetched.json
+What was fetched from another panel, turned down, or failed.
+.El
+.Sh SEE ALSO
+.Xr panelctl 1 ,
+.Xr panel.conf 5 ,
+.Xr panel-brokerd 8 ,
+.Xr panel-masterd 8

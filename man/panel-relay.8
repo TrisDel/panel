@@ -1,0 +1,213 @@
+.Dd October 9, 2026
+.Dt PANEL-RELAY 8
+.Os
+.Sh NAME
+.Nm panel-relay
+.Nd the relay panels connect out to
+.Sh SYNOPSIS
+.Nm
+.Op Fl f Ar file
+.Op Cm serve
+.Nm
+.Op Fl f Ar file
+.Cm code
+.Op Ar group
+.Nm
+.Op Fl f Ar file
+.Cm list
+.Op Ar group
+.Nm
+.Op Fl f Ar file
+.Cm remove Ar name
+.Nm
+.Op Fl f Ar file
+.Cm outside Cm off Ns | Ns Cm on Ar name
+.Nm
+.Op Fl f Ar file
+.Cm group Cm add Ar id Op Ar title ...
+.Nm
+.Op Fl f Ar file
+.Cm group Cm list
+.Nm
+.Op Fl f Ar file
+.Cm group Cm remove Ar id Op Fl -yes
+.Nm
+.Op Fl f Ar file
+.Cm domain Cm add Ns | Ns Cm remove Ar domain
+.Nm
+.Op Fl f Ar file
+.Cm domain Cm list
+.Nm
+.Cm version
+.Sh DESCRIPTION
+.Nm
+runs on a VPS, not on a panel.
+Panels connect out to it, so nothing is opened at home, and it passes on
+connections it cannot read:
+.Bl -bullet
+.It
+From outside: a browser asking for a panel's name reaches that panel, if the
+panel's
+.Em From outside
+is switched on.
+The relay reads only the name the browser asked for; the connection stays
+encrypted between the browser and the panel, with the panel's own
+certificate.
+.It
+Between sites: a panel asks the relay for another panel by name, and the two
+speak their own fleet connection through it, each checking the other's key.
+.El
+.Pp
+One relay serves any number of panels, kept apart in groups: one
+household's or customer's panels each.
+A panel sees and reaches only the panels of its own group; panels that
+joined before there were groups are in the group
+.Ql default .
+.Pp
+A panel joins with a join code, made with
+.Cm code
+for a group, typed into the panel once (Maintenance, Relay).
+A second machine with the same key as a connected panel \(em a copied SD
+card \(em is refused, with what to remove on it.
+A panel is known to the relay by its key; its name is the one it has
+(Maintenance, Its name).
+.Pp
+The relay's certificate is Let's Encrypt's, for its own name, by the DNS
+challenge through Cloudflare's API, renewed by itself 30 days before it
+ends.
+It points its own name at this machine at start, and a panel's name while
+that panel's
+.Em From outside
+is on; it takes a panel's record away when that is switched off, or the
+panel leaves or is removed.
+A record already there saying something else is neither replaced nor taken
+away.
+Records are DNS only, never proxied by Cloudflare.
+A name's record is made with the token kept for the domain it is in
+.Pq Cm domain add ,
+the longest such domain; a name in none, with the token in
+.Pa relay.conf .
+.Pp
+A panel may ask it to drop an address that keeps failing to sign in, for
+that panel, for up to a day; it keeps such blocks in memory, and the panel
+tells it again when it connects.
+From any one address it lets through at most 120 new connections a minute,
+and 16 waiting at once.
+.Pp
+Once its port is bound it confines itself with Landlock, where the kernel
+has it: it writes only its state directory, reads the system's
+certificates and the resolver's files, and keeps no capability.
+.Sh COMMANDS
+.Bl -tag -width Ds
+.It Cm serve
+The relay itself, as systemd runs it.
+The default.
+.It Cm code Op Ar group
+A join code for one panel of the group, usable once within a day, printed
+as
+.Ar name Ns / Ns Ar code ,
+which is what the panel is given.
+Without a group, for
+.Ql default .
+.It Cm list Op Ar group
+The panels that joined, or one group's: NAME, GROUP, JOINED, NOW
+(connected or away, as the running relay last said; a question mark when
+it has not said so for two minutes), and OUTSIDE (on, off, or held).
+.It Cm remove Ar name
+A panel taken away, and its record; the relay drops it within half a minute.
+.It Cm outside off Ar name
+From outside switched off for the panel and held off: its record taken
+away, and the panel cannot switch it on again; its Relay row says so.
+.It Cm outside on Ar name
+The hold lifted: the panel may switch From outside on again.
+It is not switched on by this.
+.It Cm group add Ar id Op Ar title ...
+A group: its id lower-case letters, digits and hyphens, up to 32; the
+title free text.
+.It Cm group list
+The groups, with their panels and the codes waiting for them.
+.It Cm group remove Ar id Op Fl -yes
+A group taken away with its panels and codes, and the records of those
+reached from outside.
+It asks first, unless
+.Fl -yes .
+.It Cm domain add Ar domain
+Asks for a Cloudflare token for the domain (Zone: Read and DNS: Edit on
+it), checks that it sees the domain's zone, and keeps it.
+Panels named in the domain are pointed with it from then on.
+.It Cm domain list
+The domains with a token of their own.
+.It Cm domain remove Ar domain
+Its token forgotten.
+.It Cm version
+.El
+.Sh CONFIGURATION
+.Pa /etc/panel-relay/relay.conf ,
+or the file given with
+.Fl f :
+.Ar key No = Ar value
+lines.
+.Bl -tag -width Ds
+.It Ic name Ar name
+The relay's own name, in the Cloudflare zone, like
+.Pa relay.example.com .
+Required.
+.It Ic address Ar ipv4
+This machine's public IPv4 address, which the names are pointed at.
+Required.
+.It Ic address6 Ar ipv6
+And its IPv6 address, if it has one.
+.It Ic email Ar address
+Where Let's Encrypt writes if the certificate needs attention.
+Optional.
+.It Ic cloudflare_token_file Ar path
+A Cloudflare API token that may edit the zone's DNS.
+Default
+.Pa /etc/panel-relay/cloudflare.token .
+.It Ic state_dir Ar path
+The panels admitted, the join codes not used yet (as hashes), the
+certificate and the Let's Encrypt account.
+Default
+.Pa /var/lib/panel-relay .
+.It Ic listen Ar address
+Default
+.Pa :443 .
+.It Ic acme_directory Ar url , Ic cloudflare_api Ar url
+For tests: the certificate authority and Cloudflare's API.
+.El
+.Sh FILES
+.Bl -tag -width Ds
+.It Pa /etc/panel-relay/relay.conf , Pa /etc/panel-relay/cloudflare.token
+root's, group panel-relay, 0640.
+.It Pa /var/lib/panel-relay/state.json
+The groups, the panels and the codes.
+.It Pa /var/lib/panel-relay/now.json
+Who is connected, as the running relay last said.
+.It Pa /var/lib/panel-relay/domains/ Ns Ar domain Ns .token
+A domain's token, 0600, the relay's user's.
+.It Pa /var/lib/panel-relay/cert.pem , key.pem , account.key
+.El
+.Sh INSTALLING
+On a Debian VPS, from
+.Pa panel-relay- Ns Ar version Ns .tar.gz :
+.Bd -literal -offset indent
+tar xzf panel-relay-1.151.0.tar.gz
+cd panel-relay-1.151.0
+sudo sh install.sh
+.Ed
+.Pp
+It asks for the name, the address, an email and the token, writes the
+configuration, starts the relay under systemd as its own user with port 443
+its one privilege, and prints the first join code.
+Run again to upgrade.
+.Sh EXAMPLES
+.Bd -literal -offset indent
+panel-relay group add smith "The Smiths"
+panel-relay domain add smith.nl
+panel-relay code smith
+panel-relay list smith
+panel-relay outside off home.smith.nl
+.Ed
+.Sh SEE ALSO
+.Xr panel-api 8 ,
+.Xr panel.conf 5

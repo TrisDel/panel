@@ -1,0 +1,58 @@
+{
+  "id": "apps",
+  "name": "Self-hosted",
+  "summary": "Self-hosted apps from the panel's catalogue, each in a container of its own: Jellyfin for your films and music, Syncthing to keep folders in step between your devices.",
+  "version": "0.1.0",
+  "api_version": 1,
+  "socket": "/run/panel/mod/apps.sock",
+  "exec": "/usr/local/sbin/panel-mod-apps-linux",
+  "run_as": "_panel-apps",
+  "requires": [
+    "containers"
+  ],
+  "default_off": true,
+  "ui": "index.js",
+  "nav": {
+    "section": "apps",
+    "order": 80,
+    "find": [
+      "Catalogue",
+      "Old copies",
+      "Claim code"
+    ]
+  },
+  "permissions": [
+    {
+      "name": "apps.access",
+      "summary": "See the catalogue, the apps installed and whether they are running, and what Jellyfin is playing."
+    },
+    {
+      "name": "apps.control",
+      "summary": "Start and stop the apps installed, and pause, resume and stop what Jellyfin's clients are playing, here and on Home."
+    },
+    {
+      "name": "apps.manage",
+      "summary": "Install, update and remove apps, choose their folders, set their first accounts, and connect the panel to Jellyfin."
+    }
+  ],
+  "cards": [
+    {
+      "id": "nowplaying",
+      "type": "list",
+      "title": "Now playing",
+      "default": true,
+      "every": 5,
+      "perm": "apps.access",
+      "private": true,
+      "app": "jellyfin"
+    },
+    {
+      "id": "apps",
+      "type": "status",
+      "title": "Apps",
+      "link": "m/apps",
+      "every": 60,
+      "perm": "apps.access"
+    }
+  ]
+}

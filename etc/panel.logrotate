@@ -1,0 +1,53 @@
+# Log rotation for the panel and the resolver it manages.
+#
+# Install as /etc/logrotate.d/panel.
+#
+# # WHY THIS EXISTS AT ALL
+#
+# An appliance runs unattended. Nobody is watching the disk, and the
+# failure when it fills is not "the log stops" -- it is SQLite unable to
+# write, the panel unable to record an audit entry, and dnsmasq unable to
+# note a lease. A router that stops answering because a log grew is a
+# worse outcome than losing old log lines, so every file the panel causes
+# to exist is rotated.
+#
+# # THE TWO FILES AND WHY THEY DIFFER
+#
+# /var/log/panel/panel.log is every daemon's stderr, captured by the
+# supervisor. Steady and low-volume -- a line per request and a few per
+# start -- so weekly with a size cap is generous.
+#
+# /var/log/dnsmasq.log is not here since 1.158.0. With lookups logged it
+# is a line or three per lookup, a record of every name every device
+# asked for; the operator's answer (design/appliances.md, decision 257)
+# is that it keeps at most a day and at most 200 MB. The broker keeps it
+# so (internal/dnslog): emptied at midnight and when it passes 200 MB.
+# logrotate's week of copies was more than a day.
+
+/var/log/panel/panel.log {
+	weekly
+	rotate 8
+	# Sooner if it gets large, because "weekly" is a promise about time
+	# and a disk cares about bytes.
+	size 20M
+	missingok
+	notifempty
+	compress
+	# The previous rotation is left uncompressed so that the two most
+	# recent files can both be read without thinking about it -- which is
+	# what somebody does when they are looking for something that
+	# happened yesterday.
+	delaycompress
+	# The supervisor holds this file open and writes to it by descriptor.
+	# Renaming it would leave every daemon writing to a file with no name,
+	# and the new panel.log would stay empty until the next restart --
+	# which on an appliance could be months. copytruncate keeps the
+	# descriptor valid.
+	#
+	# The cost is a small window between the copy and the truncate where a
+	# line can be lost. For request logs that is an acceptable trade; for
+	# the audit trail it would not be, which is why the audit trail is in
+	# SQLite and not here.
+	copytruncate
+	su root root
+}

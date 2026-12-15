@@ -1,0 +1,38 @@
+{
+  "id": "dhcp",
+  "name": "DHCP",
+  "summary": "The addresses this appliance hands out, and which devices hold them.",
+  "version": "0.1.0",
+  "api_version": 1,
+  "socket": "/run/panel/mod/dhcp.sock",
+  "exec": "/usr/local/sbin/panel-mod-dhcp-linux",
+  "run_as": "_panel-dhcp",
+  "part_of": "router",
+  "provides": [
+    {
+      "name": "DHCP",
+      "proto": "udp",
+      "port": "67",
+      "scope": "local"
+    }
+  ],
+  "ui": "index.js",
+  "nav": {
+    "section": "network",
+    "order": 50,
+    "find": [
+      "Current leases",
+      "Reservations",
+      "Always the same address",
+      "New today",
+      "Address range",
+      "Lease time"
+    ]
+  },
+  "permissions": [
+    {
+      "name": "dhcp.access",
+      "summary": "See the address pool, the reservations and which devices hold a lease."
+    }
+  ]
+}

@@ -1,0 +1,737 @@
+.Dd October 10, 2026
+.Dt PANEL.CONF 5
+.Os
+.Sh NAME
+.Nm panel.conf
+.Nd panel configuration file
+.Sh DESCRIPTION
+.Nm
+is read by
+.Xr panel-masterd 8
+and by each process it starts.
+Every directive has a default, so a working configuration is short; the
+installed example sets only what a given machine is likely to differ on.
+.Pp
+Directives are one per line:
+.Pp
+.Dl key = value
+.Pp
+A
+.Sq #
+begins a comment.
+Values are not quoted.
+Where a directive takes a list, the entries are separated by commas.
+.Ss General
+.Bl -tag -width Ds
+.It Ic db Ar path
+The panel database.
+Created if absent, and migrated in place at startup.
+Default
+.Pa /var/db/panel/panel.db .
+.It Ic module_dir Ar path
+Where installed modules are looked for.
+Each subdirectory containing a
+.Pa module.json
+is a module.
+Default
+.Pa /usr/local/share/panel/modules .
+.It Ic web_dir Ar path
+The static interface, and the manual under
+.Pa docs/ .
+Default
+.Pa /usr/local/share/panel/web .
+.It Ic dev Ar yes | no
+Relaxes production defaults and logs more.
+Not for a machine anyone else can reach.
+Default
+.Ar no .
+.El
+.Ss Supervisor
+.Bl -tag -width Ds
+.It Ic panel_user Ar account
+The account the API tier runs as, and the account given read access to the
+private key when
+.Ic tls_self_signed
+is set.
+Default
+.Ar _panel .
+.It Ic panel_group Ar group
+The group of the module daemons' sockets and their directory, so
+.Xr panel-api 8
+can reach them and the module daemons cannot reach each other.
+Default
+.Ar _panel .
+.It Ic module_group Ar group
+The group of the broker's socket and of the directory it is in (since
+1.147.0): each module daemon's own account
+.Pf ( Ar _panel- Ns Ar id )
+is in it, and so is
+.Ic panel_user .
+The master makes the group, the accounts, and the memberships at every
+start.
+Default
+.Ar _panel-mod .
+.It Ic dmi_tables Ar path
+The firmware's tables, which the master reads at start for the kind of
+memory a PC has (since 1.148.0), and passes to the System module.
+Default
+.Pa /sys/firmware/dmi/tables/DMI .
+.It Ic module_useradd Ar command , Ic module_groupadd Ar command , Ic module_usermod Ar command
+For tests: the tools the master makes the module accounts and their group
+with.
+Defaults
+.Pa /usr/sbin/useradd ,
+.Pa /usr/sbin/groupadd
+and
+.Pa /usr/sbin/usermod .
+.It Ic sbin_dir Ar path
+Where
+.Xr panel-api 8
+and
+.Xr panel-brokerd 8
+are installed.
+Default
+.Pa /usr/local/sbin .
+.It Ic libexec_dir Ar path
+Where module daemons are installed.
+A module without an
+.Ic exec
+in its manifest is started from
+.Pa libexec_dir Ns / Ns Ar panel-mod- Ns Aq Ar id .
+Default
+.Pa /usr/local/libexec/panel .
+.It Ic modules_disabled Ar id , Ns Ar id ...
+Modules present in
+.Ic module_dir
+that are forced off: not started, their verbs refused, and not offered on
+the Modules page.
+Wins over
+.Ic modules_state ,
+and applies to base modules too.
+.It Ic modules_state Ar path
+Which modules are enabled, as chosen on the Modules page.
+Written by the broker and nobody else; read by the master, which starts
+and stops module daemons to match within about a second.
+A module the file does not mention is enabled.
+Default
+.Pa /var/db/panel/modules/state.json .
+.It Ic dpkg_status Ar path
+The dpkg database, read to tell whether a module's
+.Ic packages
+are installed before it is enabled.
+Default
+.Pa /var/lib/dpkg/status .
+.It Ic modules_catch_up Ar yes | no
+Whether, after an update, the broker installs by itself the packages the
+new version gives a module that is on and that are not installed yet.
+It waits until the update is confirmed and for any job running, installs
+one module at a time as the Modules page's
+.Dq Install what it needs
+does, and does so once for each version, also when that fails.
+Default yes.
+.It Ic vpn_up_at_start Ar yes | no
+Whether the broker brings the VPN tunnel up when it starts (1.134.0): with
+the VPN module on, a tunnel configured, and the tunnel not taken down on
+the VPN page since it last changed; tried every 30 seconds until it is up.
+Default yes.
+.It Ic os_updates Ar yes | no
+Whether the broker looks after Debian's own updates (1.129.0): each night,
+in this machine's slot between 02:00 and 05:00, it installs what the
+machine's apt sources offer for its installed packages, unless that is
+switched off on the Maintenance page; and it looks at whether a restart
+is needed. It never restarts the machine itself.
+With
+.Cm no
+nothing of this runs, not even the look; the Maintenance page can still
+install them by hand.
+Default yes.
+.It Ic update_url Ar url
+The download site panel-api looks at once a day for a new version of the
+panel (1.174.0): its
+.Pa latest.json ,
+believed only when
+.Pa latest.json.sig
+is the signature of the key built into the panel, names the release for
+this kind of machine, which is fetched, checked and offered on the
+Maintenance page to be installed. The look can be switched off there.
+Default: the address the release was built with
+.Pq Ev UPDATE_URL No or Ev DOWNLOAD_URL ;
+empty, nothing is looked for.
+.It Ic debian_keyring Ar path
+The keys a module bundle must be signed with: installing one from the
+Modules page trusts Debian's own signature and nothing else.
+Default
+.Pa /usr/share/keyrings/debian-archive-keyring.gpg .
+.It Ic containers_on Ar command
+What switching Containers on (which switching Self-hosted on does) runs once
+Podman is installed: one command,
+its arguments separated by commas.
+Default
+.Ic systemctl enable --now podman.socket .
+.It Ic containers_socket Ar path
+Podman's API socket, through which the broker lists the containers.
+Default
+.Pa /run/podman/podman.sock .
+.It Ic containers_systemctl Ar command
+The command, with any arguments of its own separated by commas, that
+starts, stops or restarts one of the panel's containers; it is given
+.Fl -no-block ,
+the action and the container's unit.
+For tests.
+Default
+.Ic systemctl .
+.It Ic media_state_dir Ar path
+Where the broker keeps the panel's key for Jellyfin (it was Media's).
+Default
+.Pa /var/db/panel/media .
+.It Ic apps_state_dir Ar path
+Where the broker records which apps are on, and that Syncthing's password
+was set.
+Default
+.Pa /var/db/panel/apps .
+.It Ic apps_urls Ar id Ns = Ns Ar url , ...
+Where apps answer the panel, by app, for tests: for example
+.Li jellyfin=http://127.0.0.1:1234 .
+When set, credentials are sent without checking which account holds the
+port.
+Default: each app on 127.0.0.1 at its own port.
+.It Ic apps_folders Ar folder Ns = Ns Ar path , ...
+The folders an app is first offered, by folder, for tests
+.Pq Li media , sync ;
+they are chosen on the Self-hosted page.
+Default: each recipe's own
+.Pq Pa /srv/media , /srv/sync .
+.It Ic apps_systemctl Ar command
+The command, with any arguments of its own separated by commas, that
+starts and stops the apps' units.
+For tests.
+Default
+.Ic systemctl .
+.It Ic apps_dns_every Ar duration
+How often the broker looks at the machine's name servers (1.137.0): when
+they come or change, every running app started before is restarted, so it
+has them too.
+.Li 0
+turns it off.
+Default
+.Li 30s .
+.It Ic apps_resolv_conf Ar path
+The file those name servers are read from, for tests.
+Default
+.Pa /etc/resolv.conf .
+.It Ic nas_sys Ar path , Ic nas_proc Ar path , Ic nas_run Ar path
+Where the broker reads the disks, for tests: a
+.Pa /sys ,
+.Pa /proc
+and
+.Pa /run
+(udev's records) of a test's own.
+Only read.
+Defaults
+.Pa /sys ,
+.Pa /proc ,
+.Pa /run .
+.It Ic nas_units Ar path
+Where the broker reads the units of the disks the NAS module mounts, for
+tests.
+Default
+.Pa /etc/systemd/system .
+.It Ic nas_state_dir Ar path
+Where the broker keeps the shares, the accounts that may sign in to them,
+and Samba's username map and password file.
+Default
+.Pa /var/db/panel/nas .
+.It Ic nas_smb_conf Ar path
+Samba's configuration, written by the broker while NAS is on.
+Default
+.Pa /etc/samba/smb.conf .
+.It Ic nas_passwd Ar path , Ic nas_useradd Ar command , Ic nas_userdel Ar command , Ic nas_groupadd Ar command , Ic nas_systemctl Ar command
+For tests: the passwd read for the share accounts, the tools that make
+and remove them, and the systemctl that starts Samba.
+Defaults
+.Pa /etc/passwd ,
+.Ic useradd ,
+.Ic userdel ,
+.Ic groupadd ,
+.Ic systemctl .
+.It Ic nas_smbstatus Ar command
+For tests: what says who is using the shares, as
+.Ic smbstatus --json
+does.
+Default
+.Ic smbstatus .
+.It Ic ping_group_range Ar path , Ic ip_forward_proc Ar path , Ic sysctl_dir Ar path
+For tests: the kernel's
+.Li net.ipv4.ping_group_range
+and
+.Li net.ipv4.ip_forward ,
+and where the broker writes the files that keep them after a restart
+.Pq Pa 90-panel-ping.conf , Pa 90-panel-forwarding.conf .
+Defaults
+.Pa /proc/sys/net/ipv4/ping_group_range ,
+.Pa /proc/sys/net/ipv4/ip_forward
+and
+.Pa /etc/sysctl.d .
+.It Ic hostapd_conf Ar path
+The Wi-Fi access point's file, written whole by the broker from the Wi-Fi
+page's settings.
+A file there that the panel did not write is replaced by the first change
+and kept as the first of its rollbacks.
+Default
+.Pa /etc/hostapd/hostapd.conf .
+.It Ic wifi_state_dir Ar path
+Where the broker keeps the Wi-Fi's settings, the change waiting to be kept,
+and the files it can go back to.
+Default
+.Pa /var/db/panel/wifi .
+.It Ic ap_state_dir Ar path
+Where the broker keeps the access points: the panel's own login on each
+(never an AP's admin password) and the change to one's Wi-Fi waiting to be
+kept.
+Only root reads it.
+Default
+.Pa /var/db/panel/ap .
+.It Ic boot_config Ar path
+A Raspberry Pi's
+.Pa config.txt ,
+read for
+.Li dtoverlay=disable-wifi ,
+which the Wi-Fi page says is in the way.
+Default
+.Pa /boot/firmware/config.txt .
+.It Ic dnsmasq_on Ar command , Ic dnsmasq_off Ar command
+How switching Router on and off starts dnsmasq and has it start at boot,
+or stops it and keeps it stopped: one command, its arguments separated by
+commas.
+Default: what the machine's init does
+.Pq Ic systemctl enable --now dnsmasq
+and
+.Ic systemctl disable --now dnsmasq
+under systemd.
+.It Ic dnsmasq_conf Ar path
+The file the panel writes dnsmasq's settings to.
+Default
+.Pa /etc/dnsmasq.d/panel.conf ,
+which Debian's dnsmasq reads through
+.Ev CONFIG_DIR
+in
+.Pa /etc/default/dnsmasq ;
+where that does not name
+.Pa /etc/dnsmasq.d ,
+.Pa /etc/dnsmasq.conf .
+Settings the panel wrote to
+.Pa /etc/dnsmasq.conf
+before 1.106.0 are moved at the first start, unless this key is set.
+.It Ic shutdown_grace Ar duration
+How long a child is given to exit after
+.Dv SIGTERM
+before it is killed.
+Default
+.Ar 10s .
+.It Ic allow_core_dumps Ar yes | no
+Let the panel's processes leave core dumps.
+Off by default: a dump of the broker or the api holds what they held, keys
+and sessions included.
+.It Ic allow_unprivileged_master Ar yes | no
+Let the supervisor start without root, for development.
+Default
+.Ar no .
+.It Ic dns_resolver Ar auto | dnsmasq
+Who answers the networks' DNS on a router.
+.Ar auto ,
+the default: Unbound, where it is installed, blocking what the blocklists
+name and asking Cloudflare and Quad9 over TLS, with dnsmasq behind it for
+the home's own names and handing out addresses; dnsmasq alone where it is
+not.
+.Ar dnsmasq :
+dnsmasq alone, as before 1.201.0.
+.It Ic unbound_conf Ar path
+The panel's part of Unbound's configuration.
+Default
+.Pa /etc/unbound/unbound.conf.d/panel.conf .
+.It Ic net_spread Ar yes | no
+Spread the network ports' work over the processor's cores: each port's
+interrupts on a core of its own, from core 1, and its receiving over every
+core but 0 (RPS). Checked at start and every minute.
+Default
+.Ar yes .
+.It Ic module_state_dir Ar path
+Where the module daemons keep what they write, apart from the broker's own
+root-only state: one directory per module that asks for one, its own
+account's, inside a directory every account may pass through but not list.
+The Network module keeps the names behind connections there, for a day.
+The old value
+.Pa /var/db/panel/mod ,
+which the modules could not enter, is read as the default.
+Default
+.Pa /var/db/panel-mod .
+.It Ic fleet_dir Ar path
+The panel's identity and its paired panels' certificates.
+Default: a
+.Pa fleet
+directory beside
+.Ic db .
+.It Ic log_dir Ar path
+For tests: the only logs the broker's log verbs read, in place of the
+journal.
+.El
+.Ss The network
+.Ic lan_iface ,
+.Ic lan_addr ,
+.Ic lan_ports
+and
+.Ic wan_iface
+are written by the panel when Router is switched on or its ports are
+chosen; set by hand, they are read the same way.
+.Bl -tag -width Ds
+.It Ic lan_iface Ar name , Ic lan_addr Ar address/prefix
+The home network's port and the panel's address on it.
+Set, the machine is a router: Router, DNS, DHCP and the Firewall are on
+after an upgrade from before 1.96.0.
+.Ar br-lan
+when the home network is made of several ports (1.213.0).
+.It Ic lan_ports Ar name , ...
+The ports the home network is made of, separated by commas, when
+.Ic lan_iface
+is
+.Ar br-lan ;
+read only then.
+Written by the Ports card on the Network page.
+.It Ic wan_iface Ar name
+The uplink.
+Empty: the port holding the default route.
+.It Ic wg_iface Ar name
+The VPN's WireGuard interface.
+Default
+.Ar wg0 .
+.It Ic ssh_port Ar port
+The port the firewall opens for SSH on the home network.
+Default
+.Ar 22 .
+.El
+.Ss Where the broker keeps things
+Each is written by the broker only; a restore and the commit windows keep
+their state here.
+.Bl -tag -width Ds
+.It Ic fw_conf Ar path
+The nftables ruleset the panel renders and loads.
+Default
+.Pa /etc/panel/nftables.conf .
+.It Ic fw_state_dir Ar path , Ic dhcp_state_dir Ar path , Ic interfaces_state_dir Ar path , Ic split_state_dir Ar path , Ic wg_state_dir Ar path
+The models, pending changes and rollbacks of the firewall, DHCP and DNS,
+the interfaces, split tunnelling and the VPN; the paused devices are in
+.Ic fw_state_dir .
+Defaults
+.Pa /var/db/panel/fw ,
+.Pa /var/db/panel/dhcp ,
+.Pa /var/db/panel/net ,
+.Pa /var/db/panel/split ,
+.Pa /var/db/panel/wg .
+.It Ic interfaces_conf Ar path
+The interfaces file the panel edits, one stanza at a time;
+.Pa interfaces.d
+beside it is read, not written.
+Default
+.Pa /etc/network/interfaces .
+.It Ic dnsmasq_log Ar path , Ic dnsmasq_pidfile Ar path
+dnsmasq's log, which its settings name and the DNS page counts today from,
+and the file holding its process id. The broker keeps the log to today:
+emptied at midnight and when it passes 200 MB, then dnsmasq is told to
+reopen it (SIGUSR2). Defaults
+.Pa /var/log/dnsmasq.log
+and
+.Pa /run/dnsmasq/dnsmasq.pid .
+.It Ic blocklist_dir Ar path , Ic blocklist_file Ar path
+Where the fetched blocklists are kept, and the file of blocked names
+dnsmasq reads.
+Defaults
+.Pa /var/db/panel/blocklists ,
+and
+.Pa .panel-blocked.servers
+beside
+.Ic dnsmasq_conf .
+.It Ic owners_dir Ar path , Ic owners_url Ar url
+Where the owner list is kept, and where it is fetched from:
+iptoasn.com's list of who holds each internet address, fetched weekly,
+for the Network page's connections.
+Defaults
+.Pa /var/db/panel/owners
+and
+.Lk https://iptoasn.com/data/ip2asn-combined.tsv.gz .
+.It Ic restore_dir Ar path
+A restore's snapshot of what it replaced, until it is kept or undone.
+Default
+.Pa /var/db/panel/restore .
+.It Ic upgrade_dir Ar path
+Where the installer stages an upgrade; the broker reads it.
+Default
+.Pa /var/db/panel/upgrade .
+.It Ic wg_dir Ar path
+WireGuard's configuration directory.
+Default
+.Pa /etc/wireguard .
+.El
+.Ss Programs
+A path empty or unset is the program by name, found on
+.Ev PATH .
+.Bl -tag -width Ds
+.It Ic nft_path Ar path , Ic ip_path Ar path , Ic ifup_path Ar path , Ic ifdown_path Ar path , Ic wg_path Ar path , Ic wg_quick_path Ar path , Ic dnsmasq_path Ar path
+.Xr nft 8 ,
+.Xr ip 8 ,
+.Xr ifup 8 ,
+.Xr ifdown 8 ,
+.Xr wg 8 ,
+.Xr wg-quick 8
+and
+.Xr dnsmasq 8 .
+.It Ic tc_path Ar path
+.Xr tc 8 ,
+which shares the line fairly (since 1.149.0).
+.It Ic speedtest_url Ar url
+The speed-test server the line is measured against, for sharing it
+fairly: downloads from
+.Pa <url>/__down
+and uploads to
+.Pa <url>/__up .
+Default
+.Pa https://speed.cloudflare.com .
+.It Ic acme_state_dir Ar path
+The panel's name's account at Let's Encrypt, the name, and the Cloudflare
+token its DNS challenge is answered with: root's alone, mode 0700
+(since 1.150.0).
+Default
+.Pa /var/db/panel/acme .
+.It Ic acme_cert_dir Ar path
+The name's certificate and its key, and the name, where panel-api reads
+them: the master makes it root's, group
+.Ic panel_group ,
+mode 02750.
+Default
+.Pa /etc/panel/acme .
+.It Ic acme_directory Ar url
+The certificate authority asked, for tests.
+Default Let's Encrypt's,
+.Pa https://acme-v02.api.letsencrypt.org/directory .
+.It Ic dnsmasq_restart Ar command , Ic panel_service_cmd Ar command
+How dnsmasq is restarted, and how the panel restarts itself after an
+upgrade: one command, its arguments separated by commas.
+Default: what this machine's init does; an init the panel does not
+recognise gives no command, and it says so.
+.El
+.Ss SSH accounts
+An administrator's account is also an SSH login, keys only.
+.Bl -tag -width Ds
+.It Ic ssh_accounts Ar yes | no
+Default
+.Ar yes ;
+.Ar no
+leaves the logins out, and the Accounts page says so.
+.It Ic ssh_dropin Ar path
+The sshd configuration the panel writes for them.
+Default
+.Pa /etc/ssh/sshd_config.d/10-panel-accounts.conf .
+.It Ic ssh_keys_dir Ar path
+Their public keys, one file per account.
+Default
+.Pa /etc/ssh/panel_keys .
+.It Ic ssh_state_dir Ar path
+Which Linux accounts are the panel's.
+Default
+.Pa /var/db/panel/ssh .
+.El
+.Ss Listening
+.Bl -tag -width Ds
+.It Ic listen Ar address : Ns Ar port , Ns ...
+Where to accept connections.
+Sockets are bound by the supervisor, so a privileged port needs no privilege in
+the process that serves it.
+.Pp
+.Bl -tag -width "0.0.0.0:8080" -compact
+.It Pa 127.0.0.1:8080
+this host only, IPv4
+.It Pa [::1]:8080
+this host only, IPv6
+.It Pa 0.0.0.0:8080
+every IPv4 address
+.It Pa :8080
+every address
+.El
+.Pp
+A hostname is refused; give an address.
+Default
+.Pa 127.0.0.1:8080 .
+.It Ic redirect_listen Ar address : Ns Ar port , Ns ...
+Answer plain HTTP here and send browsers to the
+.Ic listen
+address over https.
+Somebody typing this machine's address gets http, because that is what a
+browser assumes; with nothing listening they get a connection refused and no
+sign the panel is running.
+.Pp
+Nothing else is served on it.
+No session, no form, no message carrying anything: plain HTTP is where somebody
+on the network reads what is sent, so nothing is sent.
+The reply is a
+.Sy 308
+with a
+.Sy Location
+header and no body, which keeps the method and body of a request that should
+never have arrived here in the first place.
+.Pp
+Refused when no
+.Ic tls_cert
+is set, unless
+.Ic allow_plaintext_public
+is on, because the redirect would otherwise point at a port with nothing behind
+it.
+The port to redirect to is taken from
+.Ic listen ,
+so a panel on 8443 does not send anybody to 443.
+.Pp
+Empty by default: opening a port nobody asked for is not a favour.
+.It Ic tls_cert Ar path , Ic tls_key Ar path
+Serve TLS directly.
+Both must be set.
+Read at startup, so a renewed certificate needs a restart.
+.It Ic tls_self_signed Ar yes | no
+Issue a self-signed certificate at first start if
+.Ic tls_cert
+is absent, covering the machine's name and every address configured on it.
+The fingerprint is written to the log, to be compared with what the browser
+reports on the first connection.
+Default
+.Ar no .
+.It Ic allow_plaintext_public Ar yes | no
+Permits binding a non-loopback address with no certificate, which is otherwise
+refused at startup.
+Set this only when something else terminates TLS.
+Default
+.Ar no .
+.It Ic trusted_proxy Ar address | Ar cidr , Ns ...
+Whose
+.Ar X-Forwarded-For
+may be believed.
+The header is checked against the address the kernel reports for the
+connection, so a client reaching the panel directly cannot choose the address
+that reaches the audit trail or the rate limiter.
+Set to
+.Ar none
+where clients connect directly.
+Default
+.Ar 127.0.0.0/8 , Ns Ar ::1/128 ,
+which suits a reverse proxy on the same host.
+.El
+.Ss Sessions
+.Bl -tag -width Ds
+.It Ic session_ttl Ar duration
+How long a session lasts without being used: each request moves its end
+this far on, at most once a minute, an open page's own asking included.
+Default
+.Ar 12h .
+However much it is used, a session ends 30 days after it was made.
+A paired phone's sessions last as long; the app asks for another with its
+token when one runs out, so this does not sign a phone out.
+.It Ic cookie_name Ar name
+Default
+.Ar panel_session .
+.It Ic cookie_secure Ar yes | no
+Marks the session cookie as requiring HTTPS.
+Defaults to the opposite of
+.Ic dev .
+.It Ic heartbeat_interval Ar duration
+How often the core publishes on
+.Ar core.heartbeat .
+Default
+.Ar 5s .
+.El
+.Ss Broker
+.Bl -tag -width Ds
+.It Ic broker_socket Ar path
+Default
+.Pa /var/run/panel/broker.sock .
+.It Ic broker_audit_log Ar path
+The privileged tier's own trail, kept apart from the database so that a tier
+being held to account cannot edit the record of what it asked for.
+Default
+.Pa /var/log/panel/broker-audit.log .
+.It Ic broker_socket_group Ar group
+The group that may connect to
+.Ic broker_socket ;
+unset, root's alone.
+.It Ic allow_unprivileged_broker Ar yes | no
+Let the broker and the installer start without root, for development.
+Default
+.Ar no .
+.It Ic broker_call_timeout Ar duration
+How long the web tier waits for the broker to answer a call.
+Installing, keeping or going back on a release waits up to ten minutes
+whatever this says: the installer copies every program.
+Default
+.Ar 30s .
+.It Ic broker_unveil Ar yes | no
+Whether
+.Xr panel-brokerd 8
+confines itself with Landlock when
+.Xr panel-masterd 8
+starts it.
+Default
+.Ar yes .
+Set
+.Ar no
+for a machine where the confinement gets in the way; the log then says the
+broker is not confined.
+.It Ic installer_socket Ar path
+Where
+.Xr panel-installd 8
+is asked for its jobs.
+Only the broker is answered.
+Default
+.Pa installer.sock
+beside
+.Ic broker_socket .
+.It Ic api_unveil Ar yes | no
+Whether
+.Xr panel-api 8
+confines itself with Landlock, on every thread.
+Default
+.Ar yes .
+Set
+.Ar no
+only to rule the sandbox out when something the web tier does is refused;
+the log then says it runs unconfined.
+.It Ic broker_callers Ar user : Ns Ar module , Ns ...
+Which accounts may call the broker, and as which module.
+Under
+.Xr panel-masterd 8
+this is derived from the installed manifests and the directive is ignored.
+It applies only to a broker started by hand.
+.El
+.Sh FILES
+.Bl -tag -width "/etc/panel/panel.conf" -compact
+.It Pa /etc/panel/panel.conf
+.El
+.Pp
+.Pa etc/panel.conf
+in the source tree is the configuration the release installs.
+The compiled-in defaults above still describe the OpenBSD layout, such as
+.Pa /var/run
+rather than
+.Pa /run ,
+which is why that file sets its paths explicitly.
+.Sh EXAMPLES
+An appliance reachable on every address, with a certificate of its own:
+.Bd -literal -offset indent
+listen          = 0.0.0.0:443
+tls_self_signed = yes
+trusted_proxy   = none
+.Ed
+.Pp
+Behind a reverse proxy on the same machine:
+.Bd -literal -offset indent
+listen = 127.0.0.1:8080
+.Ed
+.Sh SEE ALSO
+.Xr panelctl 1 ,
+.Xr panel-api 8 ,
+.Xr panel-brokerd 8 ,
+.Xr panel-masterd 8
