@@ -477,12 +477,13 @@ export function setContactKey(key) { contactKey = String(key || ''); }
 
 /* `up` is the way to the site's root from the page: the site's footer
  * links Legal (1.173.1), and Contact (1.181.0); the panel's own manual
- * has neither. */
+ * has neither. Both link the source code (1.227.2). */
+export const SOURCE = 'https://github.com/TrisDel/panel';
 function foot(ver, mode, up = '') {
   return '<footer class="foot"><p>panel ' + esc(ver) + (mode === 'site'
     ? ' \u00b7 the manual is also on every panel, at <code>/docs</code> \u00b7 <a href="' + up + 'changelog/index.html">Changelog</a> \u00b7 <a href="' + up + 'legal/index.html">Legal</a>'
       + (contactKey ? ' \u00b7 <a href="' + up + 'contact/index.html">Contact</a>' : '')
-    : ' \u00b7 the manual for this version') + '</p></footer>\n';
+    : ' \u00b7 the manual for this version') + ' \u00b7 <a href="' + SOURCE + '">Source code</a></p></footer>\n';
 }
 
 export function docPage(built, mode, out) {

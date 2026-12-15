@@ -15,6 +15,9 @@ This manual is for whoever installs panel and looks after it. Everyone
 else at home only needs the household page, and that page explains
 itself.
 
+panel is open source, under the MIT licence. The source code is on
+[GitHub](https://github.com/TrisDel/panel).
+
 ## Where to start
 
 - **New to panel?** [Getting started](getting-started.md) explains what

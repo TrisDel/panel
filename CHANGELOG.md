@@ -3,6 +3,12 @@
 All notable changes to panel, newest first. Each version lists what was
 added, changed, fixed or removed, and what it needs alongside it.
 
+## 1.227.2 — 15 December 2026
+
+### Added
+- A link to the source code on GitHub, in the footer of the website and
+  the manual, and on the manual's start page.
+
 ## 1.227.1 — 15 December 2026
 
 ### Changed
