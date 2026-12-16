@@ -9104,9 +9104,9 @@ export async function householdView(main) {
   const amountWords = (m) => (m > 0 ? hhMinutes(m) : 'No limit');
   const allowanceSummary = (v) => 'Daily: ' + (v.school === v.weekend ? hhMinutes(v.school) : amountWords(v.school) + ' / ' + amountWords(v.weekend));
   /* hhRules are a person's schedules and daily time, said (1.204.1): their
-   * own, then each of their devices' -- "PC: Schedule: 21:00–07:00". The
-   * operator's sons have times on their PCs only, not their phones, and the
-   * page said "None set": it read the person's own alone. */
+   * own, then each of their devices' -- "PC: Schedule: 21:00–07:00". A
+   * person can have times on their PC only, not their phone, and the page
+   * said "None set": it read the person's own alone. */
   const hhRules = (x) => {
     const said = (v, a) => [hasTimes(v) ? 'Schedule: ' + scheduleSummary(v) : '', hasAllowance(a) ? allowanceSummary(a) : ''].filter(Boolean).join(' \u00b7 ');
     const out = [];

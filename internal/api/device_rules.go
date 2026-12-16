@@ -263,8 +263,8 @@ func (s *Server) householdScheduleMerge(w http.ResponseWriter, r *http.Request) 
 /* sortsDevices says who may say whose a device is, name it, or put it in
  * a room, from the household page or the app (1.216.1): an administrator,
  * or a grown-up of the house -- whoever answers the asks for more time,
- * having no bedtime or daily time of their own. The operator's partner
- * uses the household account. */
+ * having no bedtime or daily time of their own. A grown-up may well sign
+ * in with the household account rather than one of their own. */
 func (s *Server) sortsDevices(ctx context.Context, u *store.User) bool {
 	if u == nil {
 		return false
