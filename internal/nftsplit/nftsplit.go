@@ -106,9 +106,40 @@ func Render(addresses []string, router bool, endpoints []string, now time.Time) 
 	return Slot(0).Render(addresses, router, endpoints, now)
 }
 
+/* ReplyField is the part of a connection's mark that says which tunnel it
+ * came in over (1.228.0): the slot plus one, in bits 20 to 23. Clear of
+ * QoS, which keeps its level in the low byte, and of nothing else, since
+ * nothing else in panel sets a connection's mark. */
+const ReplyField = 0x00f00000
+
+// ReplyMark is the slot's value in ReplyField.
+func (s Slot) ReplyMark() int { return (int(s) + 1) << 20 }
+
 // Render is the slot's nftables program: Render, for this slot's tunnel.
 func (slot Slot) Render(addresses []string, router bool, endpoints []string, now time.Time) (string, error) {
+	return slot.RenderFor("", addresses, router, endpoints, now)
+}
+
+/* RenderFor is Render with the tunnel's interface, which adds the replies
+ * (1.228.0).
+ *
+ * WITHOUT IT, A TUNNEL THAT CARRIES DEVICES CAN'T BE USED TO MANAGE PANEL.
+ * The operator manages panel from his laptop on the far side of the
+ * tunnel, at 10.0.1.x. While the tunnel carried only 10.0.1.0/24, wg-quick
+ * routed that network into it and panel's answers went back the way the
+ * questions came. Changed to 0.0.0.0/0, with a device ticked, panel does
+ * the routing (`Table = off`), and only MARKED packets use the tunnel. An
+ * answer to 10.0.1.x carries no mark, so it went out the uplink, and the
+ * laptop never heard back.
+ *
+ * So a connection that arrives over the tunnel is noted in its own mark,
+ * and every packet answering it is given the slot's mark: the answers go
+ * back into the tunnel they came out of, whatever the far address. In
+ * prerouting for a device on the LAN answering, and in output for panel
+ * itself answering. Nothing needs to know the far side's addresses. */
+func (slot Slot) RenderFor(iface string, addresses []string, router bool, endpoints []string, now time.Time) (string, error) {
 	mark, table, name := slot.Mark(), slot.Table(), slot.TableName()
+	reply := slot.ReplyMark()
 	clean := make([]string, 0, len(addresses))
 	seen := map[string]bool{}
 	for _, a := range addresses {
@@ -159,6 +190,12 @@ func (slot Slot) Render(addresses []string, router bool, endpoints []string, now
 	 */
 	p("\tchain prerouting {")
 	p("\t\ttype filter hook prerouting priority -150; policy accept;")
+	if iface != "" {
+		/* Noted when the connection starts, so its answers can be found.
+		 * Conntrack runs at -200, so `new` is known here. */
+		p("\t\tiifname %q ct state new ct mark set ct mark & 0x%08x | 0x%08x", iface, 0xffffffff&^ReplyField, reply)
+		p("\t\tmeta nfproto ipv4 ct direction reply ct mark & 0x%08x == 0x%08x meta mark set 0x%x", ReplyField, reply, mark)
+	}
 	if len(clean) == 0 {
 		p("\t\t# No device is on the tunnel.")
 	}
@@ -175,10 +212,18 @@ func (slot Slot) Render(addresses []string, router bool, endpoints []string, now
 	 * marking clients and marking the router are two mechanisms, not one
 	 * setting applied twice.
 	 */
-	if router {
+	if router || iface != "" {
 		p("")
 		p("\tchain output {")
 		p("\t\ttype route hook output priority -150; policy accept;")
+		if iface != "" {
+			/* panel's own answers to a connection that came in over the
+			 * tunnel. Before the router's rules, and whether or not this
+			 * appliance is sent over the tunnel. */
+			p("\t\tmeta nfproto ipv4 ct direction reply ct mark & 0x%08x == 0x%08x meta mark set 0x%x accept", ReplyField, reply, mark)
+		}
+	}
+	if router {
 
 		/* `type route`, not `type filter`. A mark set in a filter output
 		 * chain is applied after the routing decision has been made, so
@@ -214,6 +259,8 @@ func (slot Slot) Render(addresses []string, router bool, endpoints []string, now
 		// Loopback never leaves the machine and has no business here.
 		p("\t\toif \"lo\" accept")
 		p("\t\tmeta mark set 0x%x", mark)
+	}
+	if router || iface != "" {
 		p("\t}")
 	}
 	p("}")

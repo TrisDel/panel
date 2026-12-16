@@ -140,6 +140,21 @@ Some tunnels only carry their own network and no internet. With those,
 you can't send devices through the tunnel, because they would lose the
 internet.
 
+## Managing panel over the tunnel
+
+You can manage panel from the other end of a tunnel that dials out. For
+example, from a laptop on your own VPN server while you're away. Open
+panel at this end's address on the tunnel. Settings shows it, under
+**Managing panel**.
+
+This keeps working when devices go over the tunnel, also when it
+carries everything (0.0.0.0/0). panel sends its answers back through the
+tunnel a request came in on. A device on your network answers that way
+too.
+
+A tunnel you added after the first only does this while at least one
+device goes over it.
+
 ## More than one tunnel
 
 You can add more tunnels that dial out, up to eight in all. For example,

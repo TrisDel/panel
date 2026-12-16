@@ -377,7 +377,7 @@ func applySplit(ctx context.Context, cfg SplitConfig, m splitModel) error {
 	 * appliance sent over this tunnel must not send another tunnel's own
 	 * packets into it. */
 	endpoints := cfg.allEndpoints()
-	body, err := cfg.slot.Render(m.Addresses, m.Router, endpoints, time.Now())
+	body, err := cfg.slot.RenderFor(cfg.TunnelIface, m.Addresses, m.Router, endpoints, time.Now())
 	if err != nil {
 		return err
 	}

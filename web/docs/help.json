@@ -1,5 +1,5 @@
 {
- "version": "1.227.2",
+ "version": "1.228.0",
  "topics": {
   "about": {
    "title": "Maintenance",
@@ -822,6 +822,10 @@
     {
      "title": "Over the tunnel",
      "anchor": "over-the-tunnel"
+    },
+    {
+     "title": "Managing panel over the tunnel",
+     "anchor": "managing-panel-over-the-tunnel"
     },
     {
      "title": "More than one tunnel",

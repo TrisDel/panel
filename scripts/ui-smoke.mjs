@@ -4846,7 +4846,24 @@ try {
   t = text(pg.root);
   if (!t.includes('The other end|Mullvad|active \u00b7 from 185.65.134.2:51820 \u00b7 0.0.0.0/0|10B') || button(pg.root, 'Add a device')
     || !t.includes('Over the tunnel|1 device goes over the tunnel, the rest use the uplink|The routing rule isn’t installed, so these still use the uplink. Open this and save again.')
-    || !t.includes('Tunnel|Up|this machine dials out|Take it down') || !t.includes('From outside|Nothing to open. The replies come back on a connection this end opened.')) problems.push('dialling out: ' + t);
+    || !t.includes('Tunnel|Up|this machine dials out|Take it down') || !t.includes('From outside|Nothing to open. The replies come back on a connection this end opened.')
+    || !t.includes('Managing panel|10.64.1.7|From the other end of this tunnel, open panel at this address.')) problems.push('dialling out: ' + t);
+  /* Where panel is managed from over a tunnel that dials out (1.228.0):
+   * the first tunnel always, another only while it carries devices,
+   * never a tunnel devices dial in to, nor one that's down. */
+  for (const [args, want] of [
+    [[out, { up: true }, {}, true], '10.64.1.7'],
+    [[out, { up: true }, { enabled: true, addresses: ['192.168.50.23'] }, false], '10.64.1.7'],
+    [[out, { up: true }, { enabled: true, addresses: [], router: true }, false], '10.64.1.7'],
+    [[out, { up: true }, { enabled: false, addresses: ['192.168.50.23'] }, false], ''],
+    [[out, { up: true }, {}, false], ''],
+    [[out, { up: false }, {}, true], ''],
+    [[serve, { up: true }, {}, true], ''],
+    [[{ ...out, addresses: [] }, { up: true }, {}, true], ''],
+  ]) {
+    const got = vp.manageWords(...args);
+    if (got !== want) problems.push('manageWords ' + JSON.stringify(args.slice(1)) + ': ' + JSON.stringify(got));
+  }
   if (!walk(part(pg.root, 'vpsplit')).some((n) => /\bslhint amber\b/.test(cls(n)))) problems.push('a routing rule missing, not amber');
   split = { carries_everything: false, tunnelled: ['10.0.0.0/8'] };
   await pg.look();

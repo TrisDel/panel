@@ -3,6 +3,19 @@
 All notable changes to panel, newest first. Each version lists what was
 added, changed, fixed or removed, and what it needs alongside it.
 
+## 1.228.0 — 16 December 2026
+
+### Fixed
+- panel can be managed over a tunnel that dials out, also while devices
+  go over it. Before, once a tunnel carried a device, panel answered by
+  the internet line instead of the tunnel, and the page didn't load.
+  Devices on the network that are reached over the tunnel answer the
+  same way.
+
+### Added
+- On the VPN page, Settings shows the address to manage panel at from
+  the other end of the tunnel.
+
 ## 1.227.2 — 15 December 2026
 
 ### Added

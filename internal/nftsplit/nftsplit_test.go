@@ -1,6 +1,7 @@
 package nftsplit
 
 import (
+	"os/exec"
 	"strings"
 	"testing"
 	"time"
@@ -146,5 +147,86 @@ func TestNoEndpointStillRendersTheChain(t *testing.T) {
 	}
 	if !strings.Contains(body, "hook output") {
 		t.Error("no output chain without an endpoint")
+	}
+}
+
+/* Answers go back into the tunnel they came out of (1.228.0). The
+ * operator managed panel from the far side of a tunnel; once it carried a
+ * device, panel's answers left by the uplink. Proven in namespaces with
+ * a laptop beyond the tunnel: before, neither panel's page nor an
+ * unticked device answered; after, both did, and the ticked device still
+ * went over the tunnel. */
+func TestAnswersGoBackIntoTheTunnelTheyCameOutOf(t *testing.T) {
+	body, err := Slot(1).RenderFor("wg1", []string{"192.168.50.20"}, false, nil, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		`iifname "wg1" ct state new ct mark set ct mark & 0xff0fffff | 0x00200000`,
+		"meta nfproto ipv4 ct direction reply ct mark & 0x00f00000 == 0x00200000 meta mark set 0x5d18\n",
+		"chain output {",
+		"type route hook output priority -150",
+		"meta nfproto ipv4 ct direction reply ct mark & 0x00f00000 == 0x00200000 meta mark set 0x5d18 accept",
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("missing %q in\n%s", want, body)
+		}
+	}
+	/* Not the router's rules: this appliance isn't sent over the tunnel. */
+	if strings.Contains(body, "\t\tmeta mark set 0x5d18\n") {
+		t.Errorf("this appliance's own traffic is marked:\n%s", body)
+	}
+	/* The router's rules come after the answers, so an answer never
+	 * reaches the endpoint exception or the catch-all. */
+	body, _ = Slot(0).RenderFor("wg0", nil, true, []string{"198.51.100.9"}, time.Now())
+	a := strings.Index(body, "ct direction reply ct mark & 0x00f00000 == 0x00100000 meta mark set 0x5d17 accept")
+	b := strings.Index(body, "ip daddr 198.51.100.9 accept")
+	if a < 0 || b < 0 || a > b {
+		t.Errorf("the answers aren't first in output:\n%s", body)
+	}
+	if strings.Count(body, "chain output {") != 1 {
+		t.Errorf("one output chain:\n%s", body)
+	}
+}
+
+// Each tunnel has its own value in the field, and QoS's byte is kept.
+func TestEachTunnelHasItsOwnReplyMark(t *testing.T) {
+	seen := map[int]bool{}
+	for s := Slot(0); s < MaxSlots; s++ {
+		m := s.ReplyMark()
+		if m&^ReplyField != 0 || m == 0 || seen[m] {
+			t.Fatalf("slot %d: 0x%x", s, m)
+		}
+		seen[m] = true
+	}
+	if ReplyField&0xff != 0 {
+		t.Fatal("the field overlaps QoS's byte")
+	}
+}
+
+// Without an interface, nothing changes from before.
+func TestNoInterfaceNoAnswers(t *testing.T) {
+	body, _ := Slot(0).RenderFor("", []string{"192.168.50.20"}, false, nil, time.Now())
+	if strings.Contains(body, "ct mark") || strings.Contains(body, "chain output") {
+		t.Errorf("answers without a tunnel:\n%s", body)
+	}
+}
+
+// What's rendered loads, where nft is here to say so.
+func TestTheAnswersLoad(t *testing.T) {
+	nft, err := exec.LookPath("nft")
+	if err != nil {
+		t.Skip("no nft")
+	}
+	for _, router := range []bool{false, true} {
+		body, _ := Slot(2).RenderFor("wg2", []string{"192.168.50.20"}, router, []string{"198.51.100.9"}, time.Now())
+		cmd := exec.Command(nft, "-c", "-f", "-")
+		cmd.Stdin = strings.NewReader(body)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			if strings.Contains(string(out), "Operation not permitted") {
+				t.Skip("nft -c needs privileges here")
+			}
+			t.Fatalf("router %v: %v: %s\n%s", router, err, out, body)
+		}
 	}
 }

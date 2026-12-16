@@ -104,6 +104,21 @@ export function vpnSentence(got, now = Date.now()) {
     + (far ? ' to ' + (far.name || far.endpoint || 'the other end') + ', ' + (far.active ? 'seen just now' : 'last seen ' + ago(far.lastSeen, now)) : '') + '.';
 }
 
+/* manageWords is where panel can be managed from the far end of a tunnel
+ * that dials out (1.228.0): this end's address on it. Answers to a
+ * connection that came in over the tunnel go back over it, also while
+ * the tunnel carries devices. Not for a tunnel after the first with no
+ * device on it: panel doesn't route that one at all. */
+export function manageWords(model, state, split, first) {
+  if (!model || !state || !state.up || model.listen_port) return '';
+  const addr = String((model.addresses || [])[0] || '').split('/')[0];
+  if (!addr) return '';
+  const sp = split || {};
+  const carries = Boolean(sp.enabled && ((sp.addresses || []).length || sp.router));
+  if (!first && !carries) return '';
+  return addr;
+}
+
 // splitWords says what goes over the tunnel, and whether it is a problem.
 export function splitWords(split) {
   const sp = split || {};
@@ -454,6 +469,7 @@ export default async function mount(ctx) {
    * go looking for among their rules.
    */
   let splitState = { addresses: [], enabled: false };
+  let lastState = null;
 
   const editSplit = async () => {
     /* A list of devices to tick, not a box to type addresses into.
@@ -590,6 +606,8 @@ export default async function mount(ctx) {
       if (got && !got.unavailable) splitState = { ...got, another: Boolean(tunnel && tunnel !== tunnelsInfo.first) };
     } catch { /* the card says what it last knew */ }
     paintSplit();
+    /* Whether it carries devices decides the Managing panel row. */
+    if (model && lastState) paintSettings(model, lastState);
   };
 
   const lastPeerBytes = new Map();
@@ -699,7 +717,8 @@ export default async function mount(ctx) {
     const serves = Boolean(model.listen_port);
     const name = labelOf(tunnel || tunnelsInfo.first || '');
     const alone = tunnels.length <= 1;
-    const shape = JSON.stringify([Boolean(state.up), model.listen_port, model.addresses, model.public_key, tunnel, name, alone, tunnelsInfo.room]);
+    const manage = manageWords(model, state, splitState, !tunnel || tunnel === tunnelsInfo.first);
+    const shape = JSON.stringify([Boolean(state.up), model.listen_port, model.addresses, model.public_key, tunnel, name, alone, tunnelsInfo.room, manage]);
     if (shape === settingsShape) return;
     settingsShape = shape;
     const toggle = ctx.button(state.up ? 'Take it down' : 'Bring it up', async () => {
@@ -715,7 +734,8 @@ export default async function mount(ctx) {
       keyRow('Its key', model.public_key || '\u2014'),
       keyRow('From outside', serves
         ? 'UDP ' + model.listen_port + ' has to reach this machine. That takes a firewall rule, and usually a forwarded port upstream.'
-        : 'Nothing to open. The replies come back on a connection this end opened.')),
+        : 'Nothing to open. The replies come back on a connection this end opened.'),
+      manage ? keyRow('Managing panel', manage, null, 'From the other end of this tunnel, open panel at this address.') : null),
     el('div', { class: 'vpfoot' },
       /* With one tunnel there is no list to add from, so here (1.211.0). */
       alone && tunnelsInfo.room ? ctx.button('Add another tunnel\u2026', addTunnel, { class: 'quiet' }) : null,
@@ -759,6 +779,7 @@ export default async function mount(ctx) {
       return;
     }
     paintPeers(model, peersOf(model, state));
+    lastState = state;
     paintSettings(model, state);
   };
 
