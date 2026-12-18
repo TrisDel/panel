@@ -738,6 +738,14 @@ func (s *Server) askFor(ctx context.Context, r *http.Request) (map[string]any, s
 	if person == 0 {
 		return nil, "Only somebody who lives here asks for more time."
 	}
+	return s.askAs(r, person, name, u.Username)
+}
+
+/* askAs asks for person, by who asked: an account, or "device <label>"
+ * for an ask from the page that needs no sign-in (more.go, 1.229.0). The
+ * same rules either way: one open at a time, none within ten minutes. */
+func (s *Server) askAs(r *http.Request, person int64, name, by string) (map[string]any, string) {
+	ctx := r.Context()
 	unlock := s.lockRules()
 	asks := s.loadAsks(ctx)
 	if x := openAsk(asks, person); x != nil {
@@ -752,7 +760,7 @@ func (s *Server) askFor(ctx context.Context, r *http.Request) (map[string]any, s
 	}
 	id := make([]byte, 6)
 	rand.Read(id)
-	x := timeAsk{ID: hex.EncodeToString(id), Person: person, Name: name, By: u.Username, At: s.now().Unix(), State: "open"}
+	x := timeAsk{ID: hex.EncodeToString(id), Person: person, Name: name, By: by, At: s.now().Unix(), State: "open"}
 	asks = append(asks, x)
 	s.saveAsks(ctx, asks)
 	unlock()

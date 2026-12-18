@@ -3,6 +3,23 @@
 All notable changes to panel, newest first. Each version lists what was
 added, changed, fixed or removed, and what it needs alongside it.
 
+## 1.229.0 — 18 December 2026
+
+### Added
+- Asking for more time without signing in. On a device that is out of
+  time, panel.home.arpa/more says why and has one button, Ask for more
+  time. panel knows the device, so it knows whose it is. The answer shows
+  on the same page.
+- Phones, tablets, laptops and consoles open that page by themselves
+  when their time runs out, as a "Sign in to network" message, where they
+  support it.
+- The household page shows the address on your own row while you have a
+  bedtime or a daily time.
+
+### Changed
+- A paused device's connections are refused instead of left to time
+  out, so apps and pages stop right away.
+
 ## 1.228.1 — 18 December 2026
 
 ### Fixed

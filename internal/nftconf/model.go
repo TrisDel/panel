@@ -165,7 +165,7 @@ type Set struct {
 // Rule is one filter rule.
 type Rule struct {
 	ID string `json:"id"`
-	// Action is "accept" or "drop" -- nftables' own verbs, used directly
+	// Action is "accept", "drop" or "reject" -- nftables' own verbs, used directly
 	// rather than translated through pf's "pass"/"block" the way a shared
 	// model might, since this ruleset is never rendered as anything but
 	// nftables and a borrowed vocabulary would only be one more thing to
@@ -267,6 +267,12 @@ type NATRule struct {
 	To     string `json:"to,omitempty"`
 	ToPort string `json:"to_port,omitempty"`
 
+	/* MAC narrows a forward or a redirect to one device (1.229.0). A
+	 * redirect -- the third kind -- sends what arrives on In for Port to
+	 * this machine itself, ToPort if given: a paused device's plain-web
+	 * requests to the page that asks for more time. */
+	MAC string `json:"mac,omitempty"`
+
 	Label string `json:"label,omitempty"`
 }
 
@@ -328,8 +334,10 @@ func (rs *Ruleset) Validate() []error {
 		}
 		seenID[r.ID] = true
 
-		if r.Action != "accept" && r.Action != "drop" {
-			add(field+".action", `must be "accept" or "drop"`)
+		/* reject (1.229.0): a paused device is told at once there is no
+		 * way through, rather than left to wait out every connection. */
+		if r.Action != "accept" && r.Action != "drop" && r.Action != "reject" {
+			add(field+".action", `must be "accept", "drop" or "reject"`)
 		}
 		if r.Chain != "input" && r.Chain != "output" && r.Chain != "forward" {
 			add(field+".chain", `must be "input", "output" or "forward"`)
@@ -558,8 +566,27 @@ func (rs *Ruleset) Validate() []error {
 				add(field+".to", "nothing in the forward chain accepts traffic to "+
 					n.To+", so this would rewrite the packet and then drop it")
 			}
+		case "redirect":
+			if n.In == "" {
+				add(field+".in", "a redirect needs the interface it arrives on")
+			}
+			if n.To != "" || n.From != "" || n.Out != "" {
+				add(field+".kind", "a redirect goes to this machine and takes no addresses")
+			}
+			if n.Proto != "tcp" && n.Proto != "udp" {
+				add(field+".proto", "a redirect needs proto tcp or udp")
+			}
+			if !portRE.MatchString(n.Port) {
+				add(field+".port", "not a port or port range: "+n.Port)
+			}
+			if n.ToPort != "" && !portRE.MatchString(n.ToPort) {
+				add(field+".to_port", "not a port or port range: "+n.ToPort)
+			}
 		default:
-			add(field+".kind", `must be "share" or "forward"`)
+			add(field+".kind", `must be "share", "forward" or "redirect"`)
+		}
+		if n.MAC != "" && !macRE.MatchString(n.MAC) {
+			add(field+".mac", "not a hardware address: "+n.MAC)
 		}
 	}
 

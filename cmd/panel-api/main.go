@@ -375,7 +375,8 @@ func run(confPath string, logger *log.Logger) error {
 	 * that is the whole of it.
 	 */
 	redirectSrv := &http.Server{
-		Handler:           withSpeed(withHere(redirectHandler(httpsPortOf(addrs)), srv.HereHandler(false)), srv.SpeedPlainHandler()),
+		Handler: withSpeed(withHere(withMore(redirectHandler(httpsPortOf(addrs)), srv.MoreHandler(false), shortHostname()),
+			srv.HereHandler(false)), srv.SpeedPlainHandler()),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,

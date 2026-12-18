@@ -483,6 +483,9 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("POST /api/device-find", s.authed("core.user.write", s.handleDeviceFindStart))
 	mux.Handle("GET /api/device-find/{token}", s.authed("core.user.write", s.handleDeviceFindState))
 	mux.Handle("GET /here/{token}", s.HereHandler(true))
+	// Asking for more time without signing in (1.229.0; more.go), on port 80 too.
+	mux.Handle("GET /more", s.MoreHandler(true))
+	mux.Handle("POST /more", s.MoreHandler(true))
 	// Which Wi-Fi each device is on (1.196.0): the access points' and this panel's own.
 	mux.Handle("GET /api/wifi-devices", s.authed("net.access", s.handleWiFiDevices))
 	// The connections, what each is for, and a far end named (1.156.0; connections.go).

@@ -1,6 +1,9 @@
 package main
 
 import (
+	"context"
+	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -146,6 +149,51 @@ func TestTheSpeedTestAnswersBesideTheRedirect(t *testing.T) {
 		h.ServeHTTP(rec, req)
 		if rec.Code != want && !(want == http.StatusMovedPermanently && rec.Code >= 300 && rec.Code < 400) {
 			t.Errorf("%s: %d", path, rec.Code)
+		}
+	}
+}
+
+/* Port 80 and a paused device (1.229.0): /more is the page; somebody
+ * else's site -- what the firewall turned here -- is sent to it, by the
+ * address the request came in on; this machine's own names keep the
+ * redirect to https. */
+func TestPort80SendsAPausedDevicesWebToThePage(t *testing.T) {
+	more := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "the page") })
+	h := withMore(redirectHandler("443"), more, "rpi")
+	try := func(method, target, local string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(method, target, nil)
+		req = req.WithContext(context.WithValue(req.Context(), http.LocalAddrContextKey,
+			&net.TCPAddr{IP: net.ParseIP(local), Port: 80}))
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec
+	}
+	for _, m := range []string{"GET", "POST"} {
+		if rec := try(m, "http://192.168.10.1/more", "192.168.10.1"); rec.Body.String() != "the page" {
+			t.Errorf("%s /more: %d %q", m, rec.Code, rec.Body.String())
+		}
+	}
+	for _, target := range []string{
+		"http://captive.apple.com/hotspot-detect.html",
+		"http://connectivitycheck.gstatic.com/generate_204",
+		"http://www.msftconnecttest.com/connecttest.txt",
+		"http://203.0.113.9/",
+	} {
+		rec := try("GET", target, "192.168.10.1")
+		if rec.Code != http.StatusFound || rec.Header().Get("Location") != "http://192.168.10.1/more" {
+			t.Errorf("%s: %d %q", target, rec.Code, rec.Header().Get("Location"))
+		}
+	}
+	if rec := try("GET", "http://example.org/", "fd00::1"); rec.Header().Get("Location") != "http://[fd00::1]/more" {
+		t.Errorf("over IPv6: %q", rec.Header().Get("Location"))
+	}
+	for _, target := range []string{
+		"http://192.168.10.1/", "http://panel/", "http://panel.home.arpa/", "http://rpi.home.arpa/x",
+		"http://rpi/", "http://localhost/", "http://PANEL.HOME.ARPA./",
+	} {
+		rec := try("GET", target, "192.168.10.1")
+		if rec.Code != http.StatusPermanentRedirect || !strings.HasPrefix(rec.Header().Get("Location"), "https://") {
+			t.Errorf("%s: %d %q, not the redirect to https", target, rec.Code, rec.Header().Get("Location"))
 		}
 	}
 }

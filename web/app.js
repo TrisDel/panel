@@ -9416,6 +9416,13 @@ export async function householdView(main) {
     if (extra) row.append(extra);
     return row;
   };
+  /* The page that asks without signing in, at the name this page was
+   * opened by when it's a home one; else the home's usual name. */
+  const moreAddress = () => {
+    const h = (typeof location !== 'undefined' && location.hostname) || '';
+    const home = h && (/^[\d.]+$/.test(h) || !h.includes('.') || /\.(arpa|lan|home|local|internal)$/.test(h));
+    return (home ? h : 'panel.home.arpa') + '/more';
+  };
   /* Asking for more time (1.205.0): on your own row when you are paused or
    * nearly out; an ask on its person's row, Give and No for who answers;
    * the answer, for the hour after. */
@@ -9453,6 +9460,10 @@ export async function householdView(main) {
           await load();
         } }));
     }
+    /* Where to ask without signing in (1.229.0; internal/api/more.go),
+     * on their own row while they have times: learnt before it's
+     * needed, on the device that is out of time. */
+    if (x.you && hhRules(x).length) return line('Out of time on a device? Open ' + moreAddress() + ' on it to ask.');
     return null;
   };
   const group = (label, rows) => (rows.length

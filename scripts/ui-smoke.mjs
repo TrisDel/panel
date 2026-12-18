@@ -14300,6 +14300,19 @@ try {
       await press(anna); await tick();
       if (posted[0] !== '/api/household/ask {}') problems.push('asked as ' + posted.join('; '));
     }
+    /* Where to ask without signing in (1.229.0): on her own row while she
+     * has a daily time and isn't out of it; not on Sam's, who has none. */
+    const page2 = page;
+    page = JSON.parse(JSON.stringify(page2));
+    page.asks = [];
+    page.pause.people[0].paused = null;
+    page.pause.people[0].allowance = { limit: 60, left: 50, school: 60, weekend: 60 };
+    const main2 = el('div', {});
+    await app.householdView(main2);
+    await tick();
+    if (!/Out of time on a device\? Open panel\.home\.arpa\/more on it to ask\./.test(leaves(keyed(main2, 'person-1')))) problems.push('no address on her row: ' + leaves(keyed(main2, 'person-1')));
+    if (/\/more/.test(leaves(keyed(main2, 'person-3')))) problems.push('the address on Sam’s row: ' + leaves(keyed(main2, 'person-3')));
+    page = page2;
     const sam = keyed(main, 'person-3');
     if (!/Sam asks for more time\|15 min\|30 min\|1 hour\|No/.test(leaves(sam))) problems.push('Sam’s ask: ' + leaves(sam));
     else {
@@ -14314,7 +14327,7 @@ try {
     console.error('  FAIL notifications: ' + problems.join('; '));
     failed++;
   } else {
-    console.log('  ok   notifications: the topic with its code, what to send chosen, a test; asking for more time, and giving 15, 30 or 60 minutes on the household page');
+    console.log('  ok   notifications: the topic with its code, what to send chosen, a test; asking for more time, and giving 15, 30 or 60 minutes on the household page; where to ask without signing in');
   }
 } catch (err) {
   console.error(`  FAIL notifications can’t be driven: ${err.stack || err.message}`);

@@ -104,9 +104,10 @@ anyone, like the TV.
 
 You can pause for 30 minutes, an hour, until 7:00, or until you press
 **Unpause**. A paused device loses the internet, even a film that's
-already playing. It can still reach everything at home, like the
-printer, the media box and panel. Only the person who made a pause, or
-an administrator, can lift it.
+already playing. Apps and pages stop right away, rather than keep loading.
+It can still reach everything at home, like the printer, the media box
+and panel. Only the person who made a pause, or an administrator, can
+lift it.
 
 panel recognises a device by its hardware address. Some phones use a
 different private address on each network. When such a phone changes
@@ -207,5 +208,26 @@ Paused by a bedtime or the day's time, or nearly out, your own row has
 **Ask for more time**. Whoever gives time sees the ask on your row and
 picks **15 min**, **30 min**, **1 hour** or **No**, and gets it as a [notification](notifications.md)
 if they've set them up. The answer shows on your row.
+
+### Without signing in
+
+A child doesn't need to sign in to ask. On the device that is out of
+time, open **panel.home.arpa/more**, or the name of your panel with
+`/more` after it. panel knows the device, so it knows whose it is. The
+page says why the internet is paused and has one button, **Ask for more
+time**. The answer shows on the same page.
+
+Many phones, tablets, laptops and consoles open that page by themselves
+when their time runs out, as a "Sign in to network" message. Android
+phones and game consoles do this reliably. iPhones and Macs mostly do
+it after Wi-Fi is turned off and on.
+
+The same rules apply. Only the device's own person can ask, and only
+when a bedtime or the day's time paused them. A pause somebody set by
+hand says who set it, and has no button. A device that belongs to
+nobody can't ask.
+
+Your own row on the household page shows the address while you have a
+bedtime or a daily time.
 
 Everything people do here shows up in the audit trail and on Activity.

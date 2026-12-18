@@ -258,7 +258,7 @@ func (rs *Ruleset) renderBody(now time.Time) string {
 		p("table inet %s {", NATTableName)
 		var pre, post []NATRule
 		for _, n := range rs.NAT {
-			if n.Kind == "forward" {
+			if n.Kind == "forward" || n.Kind == "redirect" {
 				pre = append(pre, n)
 			} else {
 				post = append(post, n)
@@ -483,7 +483,23 @@ func (n *NATRule) render() string {
 		parts = append(parts, `oifname "`+n.Out+`"`)
 	}
 
+	/* One device, by its hardware address (1.229.0): a paused device's
+	 * plain-web requests sent to the panel. */
+	if n.MAC != "" {
+		parts = append(parts, "ether saddr "+n.MAC)
+	}
+
 	switch n.Kind {
+	case "redirect":
+		/* redirect: to this machine, at the address of the interface it
+		 * arrived on, so no address has to be written in and none goes
+		 * stale. */
+		parts = append(parts, n.Proto, "dport", n.Port)
+		if n.ToPort != "" {
+			parts = append(parts, "redirect to :"+n.ToPort)
+		} else {
+			parts = append(parts, "redirect")
+		}
 	case "forward":
 		if unconstrained(n.From) {
 			parts = append(parts, addrMatch("saddr", n.From, nil))

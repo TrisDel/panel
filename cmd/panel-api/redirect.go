@@ -3,6 +3,7 @@ package main
 import (
 	"net"
 	"net/http"
+	"os"
 	"strings"
 )
 
@@ -118,4 +119,73 @@ func withHere(redirect, here http.Handler) http.Handler {
 		}
 		redirect.ServeHTTP(w, r)
 	})
+}
+
+/* withMore answers /more on port 80 (1.229.0; internal/api/more.go): the
+ * page that asks for more time, with no certificate to be warned about.
+ *
+ * And sends a request for somebody else's site there. A paused device's
+ * plain-web requests are turned to this machine's port 80 by the firewall
+ * (nftconf.PausedNAT), so a Host that isn't this machine's is a site it
+ * asked for -- among them its own check for a working connection, which
+ * on a redirect offers "Sign in to network". Only the address the request
+ * came in on is used to say where: no name to resolve, nothing taken from
+ * the request. A Host that is this machine's -- one of its addresses, a
+ * one-word name, panel.<domain> or <hostname>.<domain> -- keeps the
+ * redirect to https. */
+func withMore(next, more http.Handler, hostname string) http.Handler {
+	hostname = strings.ToLower(hostname)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/more" && (r.Method == http.MethodGet || r.Method == http.MethodPost) {
+			more.ServeHTTP(w, r)
+			return
+		}
+		local := ""
+		if a, ok := r.Context().Value(http.LocalAddrContextKey).(net.Addr); ok {
+			if h, _, err := net.SplitHostPort(a.String()); err == nil {
+				local = h
+			}
+		}
+		if local != "" && !ownHost(r.Host, local, hostname) {
+			if strings.Contains(local, ":") {
+				local = "[" + local + "]"
+			}
+			w.Header().Set("Cache-Control", "no-store")
+			w.Header().Set("Location", "http://"+local+"/more")
+			w.Header().Set("Content-Length", "0")
+			w.WriteHeader(http.StatusFound)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// ownHost: a Host that names this machine, for withMore.
+func ownHost(host, local, hostname string) bool {
+	host = strings.ToLower(host)
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
+	host = strings.Trim(strings.TrimSuffix(host, "."), "[]")
+	if host == "" {
+		return true // no Host: the redirect's own refusal answers it
+	}
+	if ip := net.ParseIP(host); ip != nil {
+		return ip.Equal(net.ParseIP(local)) || ip.IsLoopback()
+	}
+	if !strings.Contains(host, ".") || host == "localhost" {
+		return true
+	}
+	first, _, _ := strings.Cut(host, ".")
+	return first == "panel" || (hostname != "" && first == hostname)
+}
+
+// shortHostname is the machine's name without a domain, for ownHost.
+func shortHostname() string {
+	h, err := os.Hostname()
+	if err != nil {
+		return ""
+	}
+	first, _, _ := strings.Cut(h, ".")
+	return first
 }
