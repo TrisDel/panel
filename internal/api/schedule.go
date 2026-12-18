@@ -504,6 +504,14 @@ func (s *Server) householdScheduleExcept(w http.ResponseWriter, r *http.Request)
 	s.hhAudit(r, "core.household.schedule."+req.Kind, key, detail, true, moment)
 	unlock()
 	s.rulesTick(ctx)
+	// An ask of theirs, answered by it (1.229.1).
+	if req.Kind == "allow" || req.Kind == "dayoff" {
+		m := 0
+		if req.Kind == "allow" {
+			m = req.Minutes
+		}
+		s.settleAsk(ctx, req.Person, req.MAC, u.Username, m)
+	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
@@ -542,6 +550,7 @@ func (s *Server) liftSchedule(ctx context.Context, by string, mac string) string
 	}
 	unlock()
 	s.rulesTick(ctx)
+	s.settleAsk(ctx, 0, mac, by, 0)
 	return ""
 }
 

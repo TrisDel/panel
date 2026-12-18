@@ -403,7 +403,7 @@ button{height:52px;width:100%;border:0;border-radius:12px;background:#0A66C9;col
 {{if .AgainAt}}<p class="small">You can ask again from {{.AgainAt}}.</p>{{else}}<form method="post" action="/more"><button type="submit">Ask again</button></form>{{end}}
 {{else if eq .Kind "given"}}
 <div class="card"><div class="icon green" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-<h1>{{.By}} gave you {{.Minutes}}&nbsp;min more</h1>
+<h1>{{if .Minutes}}{{.By}} gave you {{.Minutes}}&nbsp;min more{{else}}{{.By}} let you back on{{end}}</h1>
 <p>The internet is back on. You can close this page.</p>
 {{if .Left}}<div class="box">{{.Left}}</div>{{end}}
 </div>

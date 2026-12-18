@@ -502,6 +502,13 @@ func (s *Server) householdAllowanceExtra(w http.ResponseWriter, r *http.Request)
 	unlock()
 	s.hhAudit(r, "core.household.allowance."+req.Kind, key, detail, true, moment)
 	s.rulesTick(ctx)
+	// An ask of theirs, answered by it (1.229.1).
+	switch req.Kind {
+	case "add":
+		s.settleAsk(ctx, req.Person, req.MAC, u.Username, req.Minutes)
+	case "nolimit":
+		s.settleAsk(ctx, req.Person, req.MAC, u.Username, 0)
+	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"ok": true})
 }
 
@@ -537,5 +544,6 @@ func (s *Server) liftAllowance(ctx context.Context, by string, mac string) strin
 	}
 	unlock()
 	s.rulesTick(ctx)
+	s.settleAsk(ctx, 0, mac, by, 0)
 	return ""
 }

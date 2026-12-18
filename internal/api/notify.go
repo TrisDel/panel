@@ -895,17 +895,55 @@ func (s *Server) answerAsk(ctx context.Context, id, user, answer, from string) (
 	s.audit(ctx, store.AuditEntry{Action: "core.household.ask." + got.State, Actor: user, Target: scheduleKey(got.Person, ""), Detail: detail + " (" + from + ")", Result: store.ResultOK})
 	s.addMoment(ctx, store.Moment{Source: "core", Kind: "household", Level: "good", Text: moment, Detail: detail, Link: "household"})
 	s.rulesTick(ctx)
-	// The asker hears back.
+	s.tellAsker(ctx, got, user)
+	return got, ""
+}
+
+// tellAsker tells who asked what the answer was.
+func (s *Server) tellAsker(ctx context.Context, got timeAsk, user string) {
 	words := user + " gave you " + hoursWords(got.Minutes) + " more."
-	if got.State == "refused" {
+	switch {
+	case got.State == "refused":
 		words = user + " said no this time."
+	case got.Minutes == 0:
+		words = user + " let you back on."
 	}
 	m := notify.Message{Title: words, Body: "Your ask for more internet time.", Priority: 3, Label: "Household", Tone: notify.ToneHousehold}
 	if base := s.panelURL(ctx); base != "" {
 		m.Click = base + "/#household"
 	}
 	s.notifyWho(ctx, "time", got.Person, m)
-	return got, ""
+}
+
+/* settleAsk answers a person's open ask with time given another way
+ * (1.229.1): More time or No limit today, Allow or a day off over a
+ * bedtime, Resume on a pause the schedule or the day's time made. The
+ * operator approved the time and "in the app the request still shows in
+ * the top": the ask stayed open until its hour was up. minutes is 0 when
+ * the time given has no number -- until bedtime ends, no limit today.
+ * person 0: the device's owner. Not under the rules' lock. */
+func (s *Server) settleAsk(ctx context.Context, person int64, mac, user string, minutes int) {
+	if person == 0 && mac != "" {
+		owners, _ := s.cfg.Store.DeviceOwners(ctx)
+		person = owners[strings.ToLower(mac)]
+	}
+	if person == 0 {
+		return
+	}
+	unlock := s.lockRules()
+	asks := s.loadAsks(ctx)
+	x := openAsk(asks, person)
+	if x == nil {
+		unlock()
+		return
+	}
+	x.State, x.Minutes, x.Answered, x.AnsAt = "given", minutes, user, s.now().Unix()
+	s.saveAsks(ctx, asks)
+	got := *x
+	unlock()
+	s.audit(ctx, store.AuditEntry{Action: "core.household.ask.given", Actor: user, Target: scheduleKey(person, ""),
+		Detail: "answered by time given on the page", Result: store.ResultOK})
+	s.tellAsker(ctx, got, user)
 }
 
 /* giveTimeLocked gives a person minutes, under the rules' lock: extra

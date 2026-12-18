@@ -232,9 +232,17 @@ func TestMoreTimeIsAskedForWithoutSigningIn(t *testing.T) {
 	if code := ask(); code != http.StatusSeeOther {
 		t.Fatalf("asking again: %d", code)
 	}
-	asks = api.loadAsks(ctx)
-	if _, got := mom.do("POST", "/api/household/answer", `{"id":"`+asks[len(asks)-1].ID+`","answer":"give","minutes":30}`); got["ok"] != true {
+	/* Given another way -- More time on Kees, not on the ask (1.229.1):
+	 * the ask is answered by it, not left on top of the app for an hour. */
+	if _, got := mom.do("POST", "/api/household/allowance-extra", fmt.Sprintf(`{"person":%d,"kind":"add","minutes":30}`, kidP.ID)); got["ok"] != true {
 		t.Fatalf("giving: %v", got)
+	}
+	asks = api.loadAsks(ctx)
+	if x := asks[len(asks)-1]; x.State != "given" || x.Minutes != 30 || x.Answered != "mom" {
+		t.Fatalf("the ask, after More time: %+v", x)
+	}
+	if _, got := mom.do("GET", "/api/household", ""); fmt.Sprint(got["asks"]) != "[]" && strings.Contains(fmt.Sprint(got["asks"]), "state:open") {
+		t.Errorf("still open on the household page: %v", got["asks"])
 	}
 	if b := says("192.168.50.2", "Mom gave you 30&nbsp;min more", "The internet is back on"); strings.Contains(b, "printer") {
 		t.Errorf("the footer of a pause, with nothing paused:\n%s", b)

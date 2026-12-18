@@ -3,6 +3,14 @@
 All notable changes to panel, newest first. Each version lists what was
 added, changed, fixed or removed, and what it needs alongside it.
 
+## 1.229.1 — 18 December 2026
+
+### Fixed
+- An ask for more time is answered when time is given another way: More
+  time, No limit today, Allow more time… or a day off over a bedtime, or
+  Unpause on a pause the schedule or the day's time made. Before, the ask
+  stayed open for an hour. The child is told, as with an answer.
+
 ## 1.229.0 — 18 December 2026
 
 ### Added
