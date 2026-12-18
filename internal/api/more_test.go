@@ -258,6 +258,29 @@ func TestMoreTimeIsAskedForWithoutSigningIn(t *testing.T) {
 	if code := ask(); code == http.StatusSeeOther {
 		t.Error("asked about a pause by hand")
 	}
+
+	/* An ask from somebody nothing pauses (1.229.2): answered with time,
+	 * it's closed with a word why, not left open on top of the app. */
+	aiden, _ := st.AddPerson(ctx, "Aiden", "orange", "")
+	api.saveAsks(ctx, append(api.loadAsks(ctx), timeAsk{ID: "a1", Person: aiden.ID, Name: "Aiden", At: now().Unix(), State: "open"}))
+	_, got := mom.do("POST", "/api/household/answer", `{"id":"a1","answer":"give","minutes":15}`)
+	if got["ok"] != false || !strings.Contains(fmt.Sprint(got["problem"]), "Aiden isn't paused now, so there was nothing to give. The ask is closed.") {
+		t.Errorf("answered, nothing pausing him: %v", got)
+	}
+	for _, x := range api.loadAsks(ctx) {
+		if x.ID == "a1" && (x.State != "closed" || x.Answered != "mom") {
+			t.Errorf("the ask: %+v", x)
+		}
+	}
+	_, hh := mom.do("GET", "/api/household", "")
+	for _, a := range hh["asks"].([]any) {
+		if a.(map[string]any)["state"] == "open" {
+			t.Errorf("still open: %v", hh["asks"])
+		}
+	}
+	if _, again := mom.do("POST", "/api/household/answer", `{"id":"a1","answer":"give","minutes":15}`); !strings.Contains(fmt.Sprint(again["problem"]), "closed already") {
+		t.Errorf("answered again: %v", again)
+	}
 }
 
 func TestTheWordsOfTheMorePage(t *testing.T) {

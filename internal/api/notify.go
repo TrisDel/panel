@@ -643,7 +643,7 @@ type timeAsk struct {
 	Minutes  int    `json:"minutes,omitempty"`
 	By       string `json:"by"`
 	At       int64  `json:"at"`
-	State    string `json:"state"` // "open", "given", "refused", "lapsed"
+	State    string `json:"state"` // "open", "given", "refused", "lapsed", "closed"
 	Answered string `json:"answered,omitempty"`
 	AnsAt    int64  `json:"answered_at,omitempty"`
 }
@@ -859,7 +859,8 @@ func (s *Server) answerAsk(ctx context.Context, id, user, answer, from string) (
 	}
 	if x.State != "open" {
 		unlock()
-		state := map[string]string{"given": "was given already", "refused": "was answered no already", "lapsed": "lapsed: nobody answered within the hour"}[x.State]
+		state := map[string]string{"given": "was given already", "refused": "was answered no already", "lapsed": "lapsed: nobody answered within the hour",
+			"closed": "is closed already: nothing paused them"}[x.State]
 		if x.Answered != "" && x.State != "lapsed" {
 			state += ", by " + x.Answered
 		}
@@ -874,6 +875,23 @@ func (s *Server) answerAsk(ctx context.Context, id, user, answer, from string) (
 	}
 	if minutes > 0 {
 		given, err := s.giveTimeLocked(ctx, x.Person, minutes, user, now)
+		/* Nothing pauses them now (1.229.2): the ask is closed, not left
+		 * open on top of the app until its hour is up -- the operator
+		 * answered "15 min" and was told "Nothing pauses them now", and
+		 * the ask stayed. Said as the answer's problem, so the app as it
+		 * is says it; the asker is told too. */
+		if err == errNothingToGive {
+			x.State, x.Answered, x.AnsAt = "closed", user, now.Unix()
+			s.saveAsks(ctx, asks)
+			got := *x
+			unlock()
+			s.audit(ctx, store.AuditEntry{Action: "core.household.ask.closed", Actor: user, Target: scheduleKey(got.Person, ""),
+				Detail: "nothing paused them (" + from + ")", Result: store.ResultOK})
+			m := notify.Message{Title: "You're not paused now, so your ask for more time is closed.", Body: "Your ask for more internet time.",
+				Priority: 3, Label: "Household", Tone: notify.ToneHousehold}
+			s.notifyWho(ctx, "time", got.Person, m)
+			return got, got.Name + " isn't paused now, so there was nothing to give. The ask is closed."
+		}
 		if err != "" {
 			unlock()
 			return *x, err
@@ -946,6 +964,9 @@ func (s *Server) settleAsk(ctx context.Context, person int64, mac, user string, 
 	s.tellAsker(ctx, got, user)
 }
 
+// errNothingToGive is giveTimeLocked's word for nobody paused and no daily time to add to.
+const errNothingToGive = "Nothing pauses them now, so there's nothing to give."
+
 /* giveTimeLocked gives a person minutes, under the rules' lock: extra
  * today on each of their allowances (theirs and their devices') that is
  * used up, and an allowance over each of their schedules in force. */
@@ -1005,7 +1026,7 @@ func (s *Server) giveTimeLocked(ctx context.Context, person int64, minutes int, 
 			}
 		}
 		if len(did) == 0 {
-			return "", "Nothing pauses them now, so there's nothing to give."
+			return "", errNothingToGive
 		}
 		s.saveUsage(ctx, day)
 	}

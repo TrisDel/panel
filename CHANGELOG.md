@@ -3,6 +3,13 @@
 All notable changes to panel, newest first. Each version lists what was
 added, changed, fixed or removed, and what it needs alongside it.
 
+## 1.229.2 — 18 December 2026
+
+### Fixed
+- Answering an ask for more time for somebody who isn't paused closes
+  the ask, and says so. Before, the answer was refused and the ask stayed
+  on top of the app until it lapsed after an hour.
+
 ## 1.229.1 — 18 December 2026
 
 ### Fixed
