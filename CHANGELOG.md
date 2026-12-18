@@ -3,6 +3,15 @@
 All notable changes to panel, newest first. Each version lists what was
 added, changed, fixed or removed, and what it needs alongside it.
 
+## 1.228.1 — 18 December 2026
+
+### Fixed
+- Pages opened over a VPN tunnel no longer hang the first time. A tunnel
+  takes smaller packets than the home network, and the first packets of
+  a secure page didn't fit. panel now tells each connection through a
+  tunnel the size that fits, for every tunnel, whether or not devices
+  are ticked.
+
 ## 1.228.0 — 16 December 2026
 
 ### Fixed

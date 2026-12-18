@@ -140,6 +140,11 @@ Some tunnels only carry their own network and no internet. With those,
 you can't send devices through the tunnel, because they would lose the
 internet.
 
+A tunnel takes slightly smaller packets than your own network. panel
+tells each connection through it the size that fits when the connection
+starts. So pages open right away the first time, without waiting for a
+packet that was too big to be sent again.
+
 ## Managing panel over the tunnel
 
 You can manage panel from the other end of a tunnel that dials out. For

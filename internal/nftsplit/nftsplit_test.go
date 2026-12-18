@@ -230,3 +230,57 @@ func TestTheAnswersLoad(t *testing.T) {
 		}
 	}
 }
+
+/* Fitting connections to the tunnel's size (1.228.1): both announcements
+ * lowered, going in by the route's own size and coming out by the
+ * tunnel's less the headers. */
+func TestTheClampFitsBothWays(t *testing.T) {
+	body, err := Slot(1).RenderClamp("wg1", 1420, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"table inet panel_mss_1 {",
+		"type filter hook prerouting priority -150",
+		`iifname "wg1" meta nfproto ipv4 tcp flags syn / syn,rst tcp option maxseg size > 1380 tcp option maxseg size set 1380`,
+		`iifname "wg1" meta nfproto ipv6 tcp flags syn / syn,rst tcp option maxseg size > 1360 tcp option maxseg size set 1360`,
+		"type filter hook postrouting priority -150",
+		`oifname "wg1" tcp flags syn / syn,rst tcp option maxseg size set rt mtu`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("missing %q in\n%s", want, body)
+		}
+	}
+	if Slot(0).ClampTableName() != "panel_mss" || Slot(2).ClampTableName() != "panel_mss_2" {
+		t.Error("table names")
+	}
+}
+
+// What isn't an interface or a size isn't rendered.
+func TestTheClampRefusesNonsense(t *testing.T) {
+	for _, c := range []struct {
+		iface string
+		mtu   int
+	}{{"", 1420}, {`wg0" accept`, 1420}, {"wg 0", 1420}, {"wg0", 0}, {"wg0", 576}, {"wg0", 65536}} {
+		if _, err := Slot(0).RenderClamp(c.iface, c.mtu, time.Now()); err == nil {
+			t.Errorf("%q %d rendered", c.iface, c.mtu)
+		}
+	}
+}
+
+// It loads, where nft is here to say so.
+func TestTheClampLoads(t *testing.T) {
+	nft, err := exec.LookPath("nft")
+	if err != nil {
+		t.Skip("no nft")
+	}
+	body, _ := Slot(3).RenderClamp("wg3", 1420, time.Now())
+	cmd := exec.Command(nft, "-c", "-f", "-")
+	cmd.Stdin = strings.NewReader(body)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		if strings.Contains(string(out), "Operation not permitted") {
+			t.Skip("nft -c needs privileges here")
+		}
+		t.Fatalf("%v: %s\n%s", err, out, body)
+	}
+}

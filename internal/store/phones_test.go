@@ -204,7 +204,7 @@ func TestCleanPhoneName(t *testing.T) {
 	for in, want := range map[string]string{
 		"":                      "Phone",
 		"  \n\t ":               "Phone",
-		"Robin's  iPhone":     "Robin's iPhone",
+		"Robin's  iPhone":       "Robin's iPhone",
 		strings.Repeat("é", 70): strings.Repeat("é", MaxPhoneName),
 	} {
 		if got := CleanPhoneName(in); got != want {

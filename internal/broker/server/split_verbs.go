@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"panel/internal/broker/proto"
@@ -48,7 +49,10 @@ type SplitConfig struct {
 	StateDir string
 	// NftPath and IPPath are the tools; empty means look on PATH.
 	NftPath string
-	IPPath  string
+	/* SysNet is where a tunnel's size is read, /sys/class/net/<iface>/mtu.
+	 * Empty means that. For tests. */
+	SysNet string
+	IPPath string
 	// TunnelIface is where marked traffic goes.
 	TunnelIface string
 	Logger      *log.Logger
@@ -437,6 +441,11 @@ func RegisterSplitVerbs(reg *Registry, cfg SplitConfig) error {
 	}
 	pause := func(ctx context.Context, t SplitConfig) error { return applySplit(ctx, t, splitModel{}) }
 	resume := func(ctx context.Context, t SplitConfig) error {
+		/* Every tunnel that comes up is fitted, devices ticked or not
+		 * (1.228.1). */
+		if err := applyClamp(ctx, t); err != nil {
+			t.Logger.Printf("WARNING: tunnel %s: fitting connections to its size: %v", t.TunnelIface, err)
+		}
 		m := loadSplit(t.StateDir)
 		if !active(m) {
 			return nil
@@ -487,6 +496,11 @@ func RegisterSplitVerbs(reg *Registry, cfg SplitConfig) error {
 	}
 
 	for _, t := range set.tunnels {
+		if cfg.Gate.Enabled("vpn") {
+			if err := applyClamp(context.Background(), t); err != nil {
+				cfg.Logger.Printf("WARNING: tunnel %s: fitting connections to its size: %v", t.TunnelIface, err)
+			}
+		}
 		m := loadSplit(t.StateDir)
 		if !active(m) {
 			continue
@@ -532,6 +546,7 @@ func RegisterSplitVerbs(reg *Registry, cfg SplitConfig) error {
 			}
 			for _, tc := range set.tunnels {
 				reconcileSplit(tc, loadSplit(tc.StateDir))
+				ensureClamp(tc)
 			}
 		}
 	}()
@@ -880,4 +895,88 @@ func endpointRoutesViaFor(ctx context.Context, ipBin string, slot nftsplit.Slot,
 		}
 	}
 	return true
+}
+
+/* The fitting of TCP connections to a tunnel's packet size (1.228.1):
+ * nftsplit.RenderClamp, one table per tunnel, loaded whenever the tunnel
+ * comes up and put back by the thirty-second look when it goes missing or
+ * the tunnel's size changes. clampHave is what was loaded, by table. */
+var (
+	clampMu   sync.Mutex
+	clampHave = map[string]string{}
+)
+
+// tunnelMTU is the tunnel's packet size, and false when it isn't up.
+func tunnelMTU(cfg SplitConfig) (int, bool) {
+	dir := cfg.SysNet
+	if dir == "" {
+		dir = "/sys/class/net"
+	}
+	b, err := os.ReadFile(filepath.Join(dir, cfg.TunnelIface, "mtu"))
+	if err != nil {
+		return 0, false
+	}
+	n, err := strconv.Atoi(strings.TrimSpace(string(b)))
+	return n, err == nil
+}
+
+/* applyClamp loads the tunnel's table. Nothing to do while the tunnel
+ * isn't up: the size is the interface's, and what it would match isn't
+ * there. */
+func applyClamp(ctx context.Context, cfg SplitConfig) error {
+	if cfg.TunnelIface == "" {
+		return nil
+	}
+	mtu, up := tunnelMTU(cfg)
+	if !up {
+		return nil
+	}
+	body, err := cfg.slot.RenderClamp(cfg.TunnelIface, mtu, time.Now())
+	if err != nil {
+		return err
+	}
+	nft := cfg.NftPath
+	if nft == "" {
+		nft = "nft"
+	}
+	clampMu.Lock()
+	defer clampMu.Unlock()
+	cmd := exec.CommandContext(ctx, nft, "-f", "-")
+	cmd.Stdin = strings.NewReader(body)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		delete(clampHave, cfg.slot.ClampTableName())
+		return proto.Errorf(proto.CodeFailed, "loading the size rules: %s", strings.TrimSpace(string(out)))
+	}
+	clampHave[cfg.slot.ClampTableName()] = fmt.Sprintf("%s %d", cfg.TunnelIface, mtu)
+	return nil
+}
+
+/* ensureClamp is the thirty-second look: loads the table again only if
+ * the tunnel is up and the table is missing or was loaded for another
+ * size. One `nft list` a tunnel, nothing written otherwise. */
+func ensureClamp(cfg SplitConfig) {
+	if cfg.TunnelIface == "" {
+		return
+	}
+	mtu, up := tunnelMTU(cfg)
+	if !up {
+		return
+	}
+	name := cfg.slot.ClampTableName()
+	nft := cfg.NftPath
+	if nft == "" {
+		nft = "nft"
+	}
+	clampMu.Lock()
+	had := clampHave[name]
+	clampMu.Unlock()
+	there := exec.Command(nft, "list", "table", "inet", name).Run() == nil
+	if there && had == fmt.Sprintf("%s %d", cfg.TunnelIface, mtu) {
+		return
+	}
+	if err := applyClamp(context.Background(), cfg); err != nil {
+		cfg.Logger.Printf("WARNING: tunnel %s: fitting connections to its size: %v", cfg.TunnelIface, err)
+		return
+	}
+	cfg.Logger.Printf("tunnel %s: connections fitted to its size (%d)", cfg.TunnelIface, mtu)
 }

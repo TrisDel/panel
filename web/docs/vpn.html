@@ -45,6 +45,7 @@
 <h2 id="over-the-tunnel">Over the tunnel</h2>
 <p>When the tunnel dials out, you can tick devices here. Those devices use the tunnel to reach the internet. Every other device uses your own line as before.</p>
 <p>Some tunnels only carry their own network and no internet. With those, you can't send devices through the tunnel, because they would lose the internet.</p>
+<p>A tunnel takes slightly smaller packets than your own network. panel tells each connection through it the size that fits when the connection starts. So pages open right away the first time, without waiting for a packet that was too big to be sent again.</p>
 <h2 id="managing-panel-over-the-tunnel">Managing panel over the tunnel</h2>
 <p>You can manage panel from the other end of a tunnel that dials out. For example, from a laptop on your own VPN server while you're away. Open panel at this end's address on the tunnel. Settings shows it, under <strong>Managing panel</strong>.</p>
 <p>This keeps working when devices go over the tunnel, also when it carries everything (0.0.0.0/0). panel sends its answers back through the tunnel a request came in on. A device on your network answers that way too.</p>
@@ -66,6 +67,6 @@
 </main>
 <aside class="toc" aria-label="On this page"><p class="navhead">On this page</p><ul><li><a href="#reach-home-from-your-phone">Reach home from your phone</a></li><li><a href="#send-devices-over-a-vpn-provider">Send devices over a VPN provider</a></li><li><a href="#devices-that-dial-in">Devices that dial in</a></li><li><a href="#dialing-out-instead">Dialing out instead</a></li><li><a href="#over-the-tunnel">Over the tunnel</a></li><li><a href="#managing-panel-over-the-tunnel">Managing panel over the tunnel</a></li><li><a href="#more-than-one-tunnel">More than one tunnel</a></li><li><a href="#settings">Settings</a></li><li><a href="#switching-it-off">Switching it off</a></li></ul></aside>
 </div>
-<footer class="foot"><p>panel 1.228.0 · the manual for this version · <a href="https://github.com/TrisDel/panel">Source code</a></p></footer>
+<footer class="foot"><p>panel 1.228.1 · the manual for this version · <a href="https://github.com/TrisDel/panel">Source code</a></p></footer>
 </body>
 </html>
