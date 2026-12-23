@@ -87,6 +87,19 @@ func TestConnectionsAreJoinedWithWhatTheCoreKnows(t *testing.T) {
 	if !named[1].Known || named[1].Group != purpose.Browsing || named[1].Doing != "Work VPN" || named[1].Basis != "Called Work VPN here." {
 		t.Errorf("named: %+v", named[1])
 	}
+	/* A whole site, as a game (1.230.0): "Playing Rustoria", under Games,
+	 * for every name under it; a name for the one name wins. */
+	reply.Flows[5].Name = "eu1.rustoria.uk"
+	site := map[string]store.FarName{"site:rustoria.uk": {Name: "Rustoria", Kind: "games", SetBy: "robin"}}
+	if c := connections(reply, owner, seen, whose, site)[5]; c.Group != purpose.Games || c.Doing != "Playing Rustoria" ||
+		c.GivenKey != "site:rustoria.uk" || c.Site != "rustoria.uk" || c.Key != "name:eu1.rustoria.uk" ||
+		c.Basis != "Called Rustoria here, a game, by robin. For all of rustoria.uk." {
+		t.Errorf("the whole site: %+v", c)
+	}
+	site["name:eu1.rustoria.uk"] = store.FarName{Name: "The EU server"}
+	if c := connections(reply, owner, seen, whose, site)[5]; c.Doing != "The EU server" || c.GivenKey != "name:eu1.rustoria.uk" {
+		t.Errorf("the one name: %+v", c)
+	}
 	// Without an owner list, the same, by name and port.
 	plain := connections(reply, nil, nil, nil, nil)
 	if plain[2].Group != purpose.Unknown || plain[0].Group != purpose.Video {
@@ -126,7 +139,24 @@ func TestConnectionsAndNamingAreGuarded(t *testing.T) {
 	if names, _ := st.FarNames(context.Background()); len(names) != 0 {
 		t.Errorf("not taken away: %+v", names)
 	}
+	/* For the whole site, as a game (1.230.0): the name for the one name it
+	 * had goes, the site's covers it. */
+	admin.do("POST", "/api/connections/name", `{"key":"name:eu1.rustoria.uk","name":"EU"}`)
+	if code, got := admin.do("POST", "/api/connections/name", `{"key":"name:eu1.rustoria.uk","name":"Rustoria","kind":"games","site":true,"was":"name:eu1.rustoria.uk"}`); code != 200 {
+		t.Fatalf("for the site: %d %v", code, got)
+	}
+	if names, _ := st.FarNames(context.Background()); len(names) != 1 || names["site:rustoria.uk"].Kind != "games" {
+		t.Errorf("the site: %+v", names)
+	}
+	if code, _ := admin.do("POST", "/api/connections/name", `{"key":"name:eu1.rustoria.uk","name":"x","kind":"weather"}`); code != 400 {
+		t.Errorf("a kind there isn't: %d", code)
+	}
+	admin.do("POST", "/api/connections/name", `{"key":"site:rustoria.uk","name":""}`)
 	es, _ := st.ListAudit(context.Background(), store.AuditQuery{Action: "core.connections.name", Limit: 5})
+	if len(es) != 3 || es[0].Detail != "Rustoria (a game)" || es[0].Target != "site:rustoria.uk" {
+		t.Errorf("the trail: %+v", es)
+	}
+	es = es[2:]
 	if len(es) != 1 || es[0].Target != "addr:185.199.108.10" || es[0].Actor != "admin1" {
 		t.Errorf("the trail: %+v", es)
 	}

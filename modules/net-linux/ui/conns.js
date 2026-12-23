@@ -21,7 +21,7 @@ const TABLE_MOST = 300;
 export function groupRows(conns) {
   const byKey = new Map();
   for (const c of conns || []) {
-    const doing = c.given || c.doing || 'Not recognised';
+    const doing = c.doing || c.given || 'Not recognised';
     const key = [c.group, c.device || 'self', doing].join('\u0000');
     let r = byKey.get(key);
     if (!r) {
@@ -121,7 +121,7 @@ export function connectionsView(ctx) {
       body.append(...[
         el('p', { class: 'cnkicker' + (c.known && c.group !== 'around' ? '' : ' amber'), text: c.known ? titleOf(c.group) : 'Not recognised' }),
         el('div', { class: 'cnguess' },
-          el('strong', { text: c.known ? (c.given || c.doing) : 'Our best guess: ' + (c.service || 'nothing to go on') }),
+          el('strong', { text: c.known ? (c.doing || c.given) : 'Our best guess: ' + (c.service || 'nothing to go on') }),
           el('span', { class: 'dim', text: c.basis || '' }),
           // What it is (1.209.0), where panel knows.
           ...(c.about ? [el('span', { class: 'cnabout', 'data-key': 'about', text: c.about })] : [])),
@@ -198,30 +198,64 @@ export function connectionsView(ctx) {
   const ctxCountry = (cc) => COUNTRIES[cc] || cc;
 
   /* "Yes, call it..." (decision 268): a name for the far end, for every
-   * device; for whoever may change the network. */
+   * device; for whoever may change the network. 1.230.0: for the whole
+   * site (ticked unless it was named for one name), and what it is, so it
+   * shows in that group: "Playing Rustoria", under Games. */
+  const KINDS = [['games', 'A game'], ['video', 'Video'], ['music', 'Music'], ['calls', 'Calls'],
+    ['social', 'Social'], ['shopping', 'Banking or shopping'], ['', 'Something else']];
   const namePart = (c) => {
     if (!ctx.can || !ctx.can('net.write')) return null;
     const input = el('input', { type: 'text', class: 'cnnamein', maxlength: '40', value: c.given || '',
       placeholder: c.known ? 'A name of your own' : 'What is it? e.g. Work VPN', 'aria-label': 'Call it' });
     const said = el('p', { class: 'dim', role: 'status' });
+    let kind = c.given ? (c.given_kind || '') : (KINDS.some(([k]) => k && k === c.group) ? c.group : '');
+    const chips = KINDS.map(([k, label]) => el('button', { type: 'button', class: 'chip' + (k === kind ? ' on' : ''),
+      'aria-pressed': String(k === kind), 'data-kind': k, text: label,
+      onclick: () => {
+        kind = k;
+        chips.forEach((b, i) => { const on = KINDS[i][0] === k; b.className = 'chip' + (on ? ' on' : ''); b.setAttribute('aria-pressed', String(on)); });
+        explain();
+      } }));
+    // Only where there is a site with more under it than this one name.
+    const wide = !!(c.name && c.site && c.site !== String(c.name).toLowerCase());
+    const whole = wide ? el('input', { type: 'checkbox', class: 'cnsitebox', 'aria-label': 'For all of ' + c.site,
+      checked: c.given ? String(c.given_key || '').startsWith('site:') : true, onchange: () => explain() }) : null;
+    if (whole) whole.checked = c.given ? String(c.given_key || '').startsWith('site:') : true;
+    const how = el('p', { class: 'dim' });
+    const explain = () => {
+      const name = input.value.trim() || 'your name';
+      const where = whole && whole.checked ? c.site : (c.name || c.far);
+      const doing = kind === 'games' ? 'Playing ' + name : kind === 'video' ? 'Watching ' + name : kind === 'music' ? 'Listening to ' + name : name;
+      const group = kind ? titleOf(kind) : (c.known ? titleOf(c.group === 'unknown' ? 'browsing' : c.group) : titleOf('browsing'));
+      how.textContent = 'panel remembers the name. On every device, connections to ' + where
+        + ' then show as \u201c' + doing + '\u201d, under ' + group + '.';
+    };
+    input.addEventListener('input', explain);
     const save = async (name) => {
+      const body = { key: c.key, name, kind: name ? kind : '', site: !!(whole && whole.checked) };
+      if (!name && c.given_key) { body.key = c.given_key; body.site = false; }
+      if (name && c.given_key && c.given_key !== c.key) body.was = c.given_key;
+      else if (name && c.given_key === c.key && body.site) body.was = c.key;
       try {
-        await ctx.core('/api/connections/name', { method: 'POST', body: { key: c.key, name } });
+        await ctx.core('/api/connections/name', { method: 'POST', body });
         said.textContent = name ? 'Called ' + name + ', for every device.' : 'The name is taken away.';
         refresh();
       } catch (err) {
         said.textContent = 'Not kept: ' + String((err && err.message) || err);
       }
     };
+    explain();
     return el('div', { class: 'cnname' },
-      el('span', { class: 'cnnamehead', text: c.known && !c.given ? 'Call it something else?' : 'Is this something you know?' }),
-      el('div', { class: 'cnnamerow' }, input,
+      el('span', { class: 'cnnamehead', text: c.known && !c.given ? 'Call it something else?' : c.given ? 'Call it something else?' : 'Is this something you know?' }),
+      el('span', { class: 'cnnamelabel', text: 'Call it' }), input,
+      el('span', { class: 'cnnamelabel', text: 'What is it?' }),
+      el('div', { class: 'cnkinds', role: 'group', 'aria-label': 'What is it?' }, ...chips),
+      whole ? el('label', { class: 'cnsite' }, whole, el('span', { text: 'For all of ' + c.site + ', not only ' + c.name })) : null,
+      el('div', { class: 'cnnamerow' },
         el('button', { type: 'button', class: 'btn', text: c.given ? 'Rename' : 'Yes, call it this',
           onclick: () => { if (input.value.trim()) save(input.value.trim()); } }),
         c.given ? el('button', { type: 'button', class: 'btn quiet', text: 'Take the name away', onclick: () => save('') }) : null),
-      el('p', { class: 'dim', text: 'panel remembers the name. Wherever this shows up, on every device, '
-        + 'it shows your name instead of \u201c' + (c.known ? c.doing : 'not recognised') + '\u201d.' }),
-      said);
+      how, said);
   };
 
   const openRow = (r) => {
@@ -276,7 +310,7 @@ export function connectionsView(ctx) {
       table.append(el('button', { type: 'button', class: 'cntr' + (c.known ? '' : ' amber'), onclick: () => openOne(c) },
         el('span', { class: 'cnfrom', text: c.device_name }),
         el('span', { class: 'cnto', text: (c.given || c.name || c.far) + (c.far_port ? ':' + c.far_port : '') }),
-        el('span', { class: 'cnprob', text: c.known ? (c.given || c.doing) : 'Not recognised' }),
+        el('span', { class: 'cnprob', text: c.known ? (c.doing || c.given) : 'Not recognised' }),
         el('span', { class: 'cnnow', text: nowWords(c.rate_down || 0, c.rate_up || 0, typeof c.rate_down === 'number') }),
         el('span', { class: 'cnsince', text: sinceWords(c.start) })));
     }

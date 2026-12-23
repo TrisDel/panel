@@ -16,13 +16,13 @@ func TestAConnectionIsGuessedFromItsNameOwnerAndPort(t *testing.T) {
 		{In{Name: "rr3---sn-5hne6nzk.googlevideo.com", Proto: "udp", Port: 443, Dir: "out"}, Video, "Watching YouTube", "YouTube", true},
 		{In{Name: "teams.microsoft.com", Proto: "tcp", Port: 443, Dir: "out"}, Calls, "Teams", "Teams", true},
 		{In{Name: "ctldl.windowsupdate.com", Proto: "tcp", Port: 80, Dir: "out"}, Backup, "Updating Windows", "Windows Update", true},
-		{In{Name: "gs-loc.apple.com", Proto: "tcp", Port: 443, Dir: "self"}, Browsing, "Browsing apple.com", "apple.com", true},
+		{In{Name: "gs-loc.apple.com", Proto: "tcp", Port: 443, Dir: "self"}, Background, "Apple services", "Apple", true}, // the open list (1.230.0)
 		// A name unknown: browsing its site; a known owner gives the purpose.
-		{In{Name: "api.github.com", Proto: "tcp", Port: 443, Dir: "out"}, Browsing, "Browsing github.com", "github.com", true},
-		{In{Name: "www.bbc.co.uk", Proto: "tcp", Port: 443, Dir: "out"}, Browsing, "Browsing bbc.co.uk", "bbc.co.uk", true},
+		{In{Name: "api.github.com", Proto: "tcp", Port: 443, Dir: "out"}, Browsing, "Browsing GitHub", "GitHub", true},
+		{In{Name: "www.bbc.co.uk", Proto: "tcp", Port: 443, Dir: "out"}, Browsing, "Reading BBC", "BBC", true},
 		{In{Name: "edge-042.example-cdn.net", Owner: "NETFLIX-ASN", Proto: "tcp", Port: 443, Dir: "out"}, Video, "Watching Netflix", "Netflix", true},
 		{In{Name: "something.example", Proto: "udp", Port: 3478, Dir: "out"}, Calls, "A call (STUN and TURN, which calls use), something.example", "something.example", true},
-		{In{Name: "lh3.googleusercontent.com", Owner: "GOOGLE - Google LLC", Proto: "tcp", Port: 443, Dir: "out"}, Browsing, "Browsing googleusercontent.com", "googleusercontent.com", true},
+		{In{Name: "lh3.googleusercontent.com", Owner: "GOOGLE - Google LLC", Proto: "tcp", Port: 443, Dir: "out"}, Browsing, "Browsing Google", "Google", true},
 		{In{Name: "x.example", Proto: "udp", Port: 3480, Dir: "out"}, Calls, "A call (STUN and TURN, which calls use), x.example", "x.example", true},
 		// No name: the owner, if known -- anywhere in its description.
 		{In{Owner: "PLAYSTATION - Sony Interactive Entertainment LLC", Proto: "tcp", Port: 443, Dir: "out"}, Games, "PlayStation", "PlayStation Network", true},
@@ -51,7 +51,7 @@ func TestAConnectionIsGuessedFromItsNameOwnerAndPort(t *testing.T) {
 		{In{Name: "mail.example.nl", Proto: "tcp", Port: 143, Dir: "out"}, Mail, "Reading e-mail (example.nl)", "example.nl", true},
 		{In{Name: "mx.example.nl", Owner: "GOOGLE", Proto: "tcp", Port: 25, Dir: "out"}, Mail, "Sending e-mail (Gmail)", "Gmail", true},
 		// The same address on the web's port is Google, as before; on no name and no owner, not recognised.
-		{In{Name: "imap.gmail.com", Proto: "tcp", Port: 443, Dir: "out"}, Browsing, "Browsing gmail.com", "gmail.com", true},
+		{In{Name: "imap.gmail.com", Proto: "tcp", Port: 443, Dir: "out"}, Browsing, "Browsing Google", "Google", true},
 		{In{Proto: "tcp", Port: 993, Dir: "out"}, Unknown, "Not recognised", "e-mail (IMAP)", false},
 		{In{Owner: "CDN77", Proto: "tcp", Port: 110, Dir: "out"}, Unknown, "Not recognised", "e-mail (POP)", false},
 		{In{Owner: "GOOGLE", Proto: "udp", Port: 993, Dir: "out"}, Browsing, "Google", "Google", true},
@@ -169,10 +169,64 @@ func TestWhatAConnectionReallyIs(t *testing.T) {
 	if g := Classify(In{Addr: "9.9.9.9", Proto: "tcp", Port: 443, Dir: "out"}); g.Group != Around {
 		t.Errorf("a device's own DoH: %+v", g)
 	}
+	// A site neither panel nor the list knows is still its name.
+	if g := Classify(In{Name: "eu1.example-rust-server.nl", Proto: "tcp", Port: 443, Dir: "out"}); g.Group != Browsing || g.Doing != "Browsing example-rust-server.nl" {
+		t.Errorf("an unknown site: %+v", g)
+	}
 	// Every note is for a name the table has.
 	for k := range notes {
 		if _, ok := byName[k]; !ok {
 			t.Errorf("a note for %s, which byName hasn't", k)
 		}
+	}
+}
+
+// The open domain list (1.230.0): after panel's own table, by name only.
+func TestTheOpenListNamesWhatTheTableDoesnt(t *testing.T) {
+	for _, c := range []struct {
+		name, group, doing string
+	}{
+		{"connect-drcn.dbankcloud.com", Background, "Huawei services"},
+		{"alt3-mtalk.google.com", Background, "Google push messages"},
+		{"launches.appsflyersdk.com", Ads, "Ads or tracking (appsflyersdk.com)"},
+		{"www.apple.com", Browsing, "Browsing Apple"}, // a browser on the site itself
+		{"chatgpt.com", Browsing, "Browsing OpenAI"},
+		// panel's own table first: the list has these too.
+		{"www.netflix.com", Video, "Watching Netflix"},
+		{"push.apple.com", Calls, "Apple notifications"},
+		// The additions to the table.
+		{"eu1.rustoria.uk", Games, "Playing Rust (Rustoria)"},
+		{"api.psynet.gg", Games, "Playing Rocket League"},
+		{"am.mullvad.net", VPN, "VPN (Mullvad)"},
+		{"robin.edupage.org", Browsing, "School (EduPage)"},
+		{"nas.home.arpa", System, "This home's own names"},
+	} {
+		g := Classify(In{Name: c.name, Proto: "tcp", Port: 443, Dir: "out"})
+		if g.Group != c.group || g.Doing != c.doing || !g.Known {
+			t.Errorf("%s: %+v, want %s %q", c.name, g, c.group, c.doing)
+		}
+	}
+	// Exact names count only exactly; a whole top-level domain never.
+	if l, ok := lookupList("x.alt3-mtalk.google.com"); ok && l.name == "Google push messages" {
+		t.Errorf("an exact name counted under it: %+v", l)
+	}
+	if _, ok := lookupList("expo.dev"); ok {
+		t.Error("expo.dev: a whole top-level domain from a registry list")
+	}
+	// Every group the list gives is one the page shows.
+	listOnce.Do(loadList)
+	shown := map[string]bool{"reading": true}
+	for _, g := range Groups {
+		shown[g.ID] = true
+	}
+	for _, m := range []map[string]listed{listSuffix, listExact} {
+		for n, l := range m {
+			if !shown[l.group] {
+				t.Fatalf("%s: group %q", n, l.group)
+			}
+		}
+	}
+	if !strings.Contains(ListFrom(), "v2fly/domain-list-community") {
+		t.Errorf("from: %q", ListFrom())
 	}
 }

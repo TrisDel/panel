@@ -3,6 +3,27 @@
 All notable changes to panel, newest first. Each version lists what was
 added, changed, fixed or removed, and what it needs alongside it.
 
+## 1.230.0 — 23 December 2026
+
+### Added
+- panel recognises many more connections. Names panel's own table doesn't
+  know are looked up in the open domain list (domain-list-community by
+  V2Fly, MIT licence). It names phone makers' clouds, push messages,
+  trackers, banks, shops and thousands of other services. A copy comes
+  with each panel release.
+- Two new groups on What's happening: **Background**, for what devices
+  and apps do by themselves, and **Banking and shopping**.
+- panel's own table knows Rust and its community servers (Rustoria,
+  Rustopia, Atlas, Moose), Rocket League, EA's downloads, Medal, EduPage,
+  Mullvad and home.arpa.
+
+### Changed
+- Naming a connection: you choose what it is (a game, video, music,
+  calls, social, banking or shopping, or something else), and it shows in
+  that group, for example "Playing Rustoria" under Games. The name covers
+  the whole site, for example all of rustoria.uk, unless you untick **For
+  all of**. Names given before stay as they were, for their one name.
+
 ## 1.229.2 — 18 December 2026
 
 ### Fixed

@@ -13498,7 +13498,44 @@ try {
   input.value = 'Work VPN';
   press(callIt);
   await new Promise((r) => setTimeout(r, 10));
-  if (JSON.stringify(posted) !== JSON.stringify([{ key: 'addr:185.199.108.10', name: 'Work VPN' }])) problems.push('named: ' + JSON.stringify(posted));
+  if (JSON.stringify(posted) !== JSON.stringify([{ key: 'addr:185.199.108.10', name: 'Work VPN', kind: '', site: false }])) problems.push('named: ' + JSON.stringify(posted));
+  // An address has no site to cover.
+  if (walk(d).some((n) => /\bcnsitebox\b/.test(cls(n)))) problems.push('a whole site offered for an address');
+  /* A name under a site (1.230.0): for the whole site, ticked; what it is,
+   * a choice; the words say how it will show. */
+  const one = C({ device: '10.0.0.23', device_name: 'aidenpc', group: 'browsing', doing: 'Browsing rustoria.uk', name: 'eu1.rustoria.uk', site: 'rustoria.uk',
+    key: 'name:eu1.rustoria.uk', far: '51.89.1.1', far_port: 28015, proto: 'udp' });
+  data.connections.push(one);
+  data.groups.push({ id: 'games', title: 'Games' });
+  await v.refresh();
+  press(walk(v.node).find((n) => /\bcnrow\b/.test(cls(n)) && /Browsing rustoria\.uk/.test(text(n))));
+  const sd = drawers[drawers.length - 1];
+  const box = walk(sd).find((n) => /\bcnsitebox\b/.test(cls(n)));
+  const game = walk(sd).find((n) => n.tagName === 'button' && n.textContent === 'A game');
+  const sin = walk(sd).find((n) => n.tagName === 'input' && /\bcnnamein\b/.test(cls(n)));
+  if (!box || !box.checked || !game) problems.push('the whole site and what it is: ' + text(sd));
+  else {
+    sin.value = 'Rustoria';
+    (sin._on.input || []).forEach((f) => f({}));
+    press(game);
+    if (!/connections to rustoria\.uk then show as \u201cPlaying Rustoria\u201d, under Games\./.test(text(sd))) problems.push('the words: ' + text(sd));
+    if (!/\bon\b/.test(cls(game))) problems.push('the game chip isn\u2019t on');
+    press(walk(sd).find((n) => n.tagName === 'button' && n.textContent === 'Yes, call it this'));
+    await new Promise((r) => setTimeout(r, 10));
+    const last = JSON.stringify(posted[posted.length - 1]);
+    if (last !== JSON.stringify({ key: 'name:eu1.rustoria.uk', name: 'Rustoria', kind: 'games', site: true })) problems.push('named for the site: ' + last);
+  }
+  // Named for the site already: renamed, it stays the site's; taken away, the site's goes.
+  Object.assign(one, { given: 'Rustoria', given_key: 'site:rustoria.uk', given_kind: 'games', group: 'games', doing: 'Playing Rustoria' });
+  await v.refresh();
+  press(walk(v.node).find((n) => /\bcnrow\b/.test(cls(n)) && /Playing Rustoria/.test(text(n))));
+  const nd = drawers[drawers.length - 1];
+  press(walk(nd).find((n) => n.tagName === 'button' && n.textContent === 'Take the name away'));
+  await new Promise((r) => setTimeout(r, 10));
+  if (JSON.stringify(posted[posted.length - 1]) !== JSON.stringify({ key: 'site:rustoria.uk', name: '', kind: '', site: false })) problems.push('taken away: ' + JSON.stringify(posted[posted.length - 1]));
+  data.connections.pop();
+  data.groups.pop();
+  await v.refresh();
   // A row of two opens the two.
   const two = walk(v.node).find((n) => /\bcnrow\b/.test(cls(n)) && /Browsing github\.com/.test(text(n)));
   press(two);

@@ -1943,6 +1943,12 @@ textarea.editor {
 .cnnamehead { font-weight: 500; }
 .cnnamerow { display: flex; gap: 8px; flex-wrap: wrap; }
 .cnnamein { flex: 1 1 180px; min-width: 0; height: 38px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--rule); border-radius: var(--r-control); background: var(--surface); color: var(--ink); font: inherit; }
+.cnnamelabel { font-size: 13px; color: var(--muted); }
+.cnname > .cnnamein { flex: none; width: 100%; }
+/* 1.230.0: what it is, and for the whole site. */
+.cnkinds { display: flex; gap: 6px; flex-wrap: wrap; }
+.cnsite { display: flex; gap: 8px; align-items: center; font-size: 13.5px; }
+.cnsitebox { width: 16px; height: 16px; margin: 0; accent-color: var(--marine); }
 
 .cnlist { display: flex; flex-direction: column; }
 .cnlistrow { display: flex; gap: 12px; padding: 10px 2px; border: 0; border-bottom: 0.5px solid var(--rule); background: none; color: var(--ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }

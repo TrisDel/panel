@@ -24,9 +24,14 @@ Click a row to see more. You'll see what panel thinks the device is
 doing and why it thinks so. You'll also see both ends of the
 connection, who owns the server on the other end (for example
 "Datacamp, the Netherlands"), and how much data went back and forth.
-Know what it is, or want your own name for it? Type a name and press
-**Yes, call it this**. panel then shows your name instead, wherever
-that server turns up, on every device.
+Know what it is, or want your own name for it? Type a name, choose
+what it is (**A game**, **Video**, **Music**, **Calls**, **Social**,
+**Banking or shopping** or **Something else**) and press **Yes, call it
+this**. panel then shows your name instead, wherever that server turns
+up, on every device, in the group you chose. Call eu1.rustoria.uk
+"Rustoria", a game, and it shows as "Playing Rustoria" under **Games**.
+**For all of rustoria.uk** is ticked by default, so the name covers
+every server of that site. Untick it to name only the one.
 
 Some groups are worth a look:
 
@@ -38,6 +43,10 @@ Some groups are worth a look:
   blocking on, most never get through.
 - **Smart home**: plugs, bulbs, cameras and doorbells talking to their
   maker's cloud.
+- **Background**: what devices and apps do by themselves. Think of a
+  phone talking to its maker's cloud, push messages, or a certificate
+  check.
+- **Banking and shopping**: banks, shops and payment services.
 - **Around panel's DNS**, in amber: a device asking a public DNS
   service (Quad9, Google, Cloudflare, AdGuard, OpenDNS) directly. Its
   lookups skip panel's ad blocking. Better: set that device to use
@@ -70,6 +79,14 @@ across a restart or an update. Only the Network module can read that
 list, and panel forgets each name a day after it was last looked up. Who
 owns an address comes from a public list of every network on the
 internet. panel downloads that list once a week.
+
+Which service a name belongs to comes first from panel's own table. For
+a name that isn't in it, panel looks in the open domain list,
+[domain-list-community](https://github.com/v2fly/domain-list-community)
+by V2Fly (MIT licence). It names thousands of services, trackers and
+phone makers' clouds. panel carries a copy, which comes with each panel
+release. The panel on the right says "in the open domain list" for a
+name it found there.
 
 ## Blocking one device from one thing
 

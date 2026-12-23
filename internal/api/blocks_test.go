@@ -184,7 +184,7 @@ func TestADeviceIsKeptFromAFarEnd(t *testing.T) {
 		t.Errorf("blocked: %v", marks)
 	}
 	// The Firewall page's list.
-	st.SetFarName(ctx, "name:www.youtube.com", "YouTube", "admin1", time.Now())
+	st.SetFarName(ctx, "name:www.youtube.com", "YouTube", "", "admin1", time.Now())
 	code, got = admin.do("GET", "/api/connections/blocks", "")
 	list, _ := got["blocked"].([]any)
 	if code != 200 || got["available"] != true || len(list) != 2 {

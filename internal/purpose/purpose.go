@@ -39,6 +39,10 @@ const (
 	Ads     = "ads"     // ad and tracking networks
 	Home    = "home"    // smart-home devices and their makers' clouds
 	Around  = "around"  // a public DNS service asked directly, past the panel's DNS
+	/* 1.230.0, with the open domain list: what devices and apps do by
+	 * themselves (a phone on its maker's cloud), and banks and shops. */
+	Background = "background"
+	Shopping   = "shopping"
 )
 
 // Groups are the groups in the page's order, with their headings.
@@ -54,9 +58,11 @@ var Groups = []struct{ ID, Title string }{
 	{Calls, "Messages and calls"},
 	{Mail, "E-mail"},
 	{Social, "Social"},
+	{Shopping, "Banking and shopping"},
 	{Home, "Smart home"},
 	{Backup, "Backups and updates"},
 	{VPN, "VPN"},
+	{Background, "Background"},
 	{Browsing, "Browsing and apps"},
 	{System, "The house's own workings"},
 }
@@ -144,6 +150,14 @@ var byName = map[string]service{
 	"roblox.com": {Games, "Roblox", "Roblox"}, "rbxcdn.com": {Games, "Roblox", "Roblox"},
 	"minecraft.net": {Games, "Minecraft", "Minecraft"}, "mojang.com": {Games, "Minecraft", "Minecraft"},
 	"fortnite.com": {Games, "Fortnite", "Fortnite"},
+	/* 1.230.0: games the operator's house plays that panel didn't know --
+	 * Rust, its maker and the community servers people play it on. */
+	"playrust.com": {Games, "Rust", "Playing Rust"}, "facepunch.com": {Games, "Rust", "Playing Rust"},
+	"rustopia.gg": {Games, "Rust", "Playing Rust (Rustopia)"}, "rustoria.uk": {Games, "Rust", "Playing Rust (Rustoria)"},
+	"rustoria.co": {Games, "Rust", "Playing Rust (Rustoria)"}, "atlasrust.uk": {Games, "Rust", "Playing Rust (Atlas)"},
+	"moose.gg":  {Games, "Rust", "Playing Rust (Moose)"},
+	"psynet.gg": {Games, "Rocket League", "Playing Rocket League"}, "rocketleague.com": {Games, "Rocket League", "Playing Rocket League"},
+	"eascdn.net": {Games, "EA", "EA"}, "medal.tv": {Games, "Medal", "Sharing game clips (Medal)"},
 	// Messages and calls.
 	"whatsapp.net": {Calls, "WhatsApp", "WhatsApp"}, "whatsapp.com": {Calls, "WhatsApp", "WhatsApp"},
 	"signal.org": {Calls, "Signal", "Signal"}, "telegram.org": {Calls, "Telegram", "Telegram"},
@@ -217,8 +231,13 @@ var byName = map[string]service{
 	"shelly.cloud":    {Home, "Shelly", "Shelly"},
 	"smartthings.com": {Home, "SmartThings", "SmartThings"},
 	"tplinkcloud.com": {Home, "TP-Link", "A smart-home device (TP-Link Kasa, Tapo)"},
+	// School (1.230.0).
+	"edupage.org": {Browsing, "EduPage", "School (EduPage)"},
+	// VPN services (1.230.0), by their apps' names; a tunnel itself is known by its port.
+	"mullvad.net": {VPN, "Mullvad", "VPN (Mullvad)"},
 	// The house's own workings.
-	"ntp.org": {System, "Time", "Keeping time"}, "time.apple.com": {System, "Time", "Keeping time"},
+	"home.arpa": {System, "This home", "This home's own names"},
+	"ntp.org":   {System, "Time", "Keeping time"}, "time.apple.com": {System, "Time", "Keeping time"},
 	"time.windows.com": {System, "Time", "Keeping time"}, "time.google.com": {System, "Time", "Keeping time"},
 	"connectivitycheck.gstatic.com": {System, "Connection check", "Checking the connection"},
 	"captive.apple.com":             {System, "Connection check", "Checking the connection"},
@@ -286,6 +305,9 @@ var groupNotes = map[string]note{
 	Reports: {"Information about how the device is used, sent to its maker.", "The device keeps working; its maker gets less."},
 	Ads:     {"An advertising or tracking network.", "Some ads don't show; sites and apps keep working, now and then without a part."},
 	Home:    {"A smart-home device talking to its maker's cloud.", "The device may stop answering its app, or stop altogether if it needs the cloud."},
+	Background: {"A service a device or app uses by itself: its maker's cloud, sign-in, push messages, certificates.",
+		"Parts of the device or app may stop working: sign-in, updates or notifications."},
+	Shopping: {"A bank, shop or payment service.", "The site or app stops working on this device."},
 }
 
 /* publicDNS: the public DNS services, by address (1.209.0): a device
@@ -548,6 +570,11 @@ func Classify(in In) Guess {
 		}
 		return Guess{Group: s.group, Service: s.name, Doing: s.doing, Known: true,
 			Basis: "The device looked up " + in.Name + ", which is " + s.name + "'s.", About: n.about, Block: n.block}
+	}
+	if in.Name != "" {
+		if g, ok := fromList(in.Name); ok {
+			return g
+		}
 	}
 	upper := strings.ToUpper(in.Owner)
 	var owned *service

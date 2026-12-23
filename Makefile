@@ -13,7 +13,7 @@
 # Bump on release. Stamped into every binary so a deployed machine can be
 # asked what it is actually running, rather than assumed. release.sh reads it
 # from here.
-VERSION = 1.229.2
+VERSION = 1.230.0
 
 GO      ?= go
 

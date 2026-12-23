@@ -48,6 +48,12 @@ type connView struct {
 	// Key is how a name given for it is kept: "name:" or "addr:".
 	Key   string `json:"key"`
 	Given string `json:"given,omitempty"` // what somebody called it here
+	/* 1.230.0: the key the name was found under -- a name given for the
+	 * whole site is "site:rustoria.uk" -- what it was said to be, and the
+	 * site, for "For all of rustoria.uk". */
+	GivenKey  string `json:"given_key,omitempty"`
+	GivenKind string `json:"given_kind,omitempty"`
+	Site      string `json:"site,omitempty"`
 	purpose.Guess
 	Down     uint64   `json:"down"`
 	Up       uint64   `json:"up"`
@@ -110,6 +116,37 @@ func farKey(name, addr string) string {
 	return "addr:" + addr
 }
 
+/* givenFor is the name given for a far end (1.230.0): for its exact name
+ * or address first, else for its whole site. */
+func givenFor(given map[string]store.FarName, key, site string) (string, store.FarName, bool) {
+	if g, ok := given[key]; ok {
+		return key, g, true
+	}
+	if site != "" {
+		if g, ok := given["site:"+site]; ok {
+			return "site:" + site, g, true
+		}
+	}
+	return "", store.FarName{}, false
+}
+
+// kindWords say what a name was said to be, in its basis.
+var kindWords = map[string]string{"games": "a game", "video": "video", "music": "music", "calls": "calls",
+	"social": "social", "shopping": "banking or shopping"}
+
+// kindDoing is a named far end's row: "Playing Rustoria".
+func kindDoing(kind, name string) string {
+	switch kind {
+	case purpose.Games:
+		return "Playing " + name
+	case purpose.Video:
+		return "Watching " + name
+	case purpose.Music:
+		return "Listening to " + name
+	}
+	return name
+}
+
 /* connections joins the module's flows with the core's knowledge. owner
  * and given are passed in so a test can say them. */
 func connections(reply flowsReply, owner func(netip.Addr) (owners.Owner, bool), seen map[string]store.DeviceSeen,
@@ -146,19 +183,29 @@ func connections(reply flowsReply, owner func(netip.Addr) (owners.Owner, bool), 
 			v.Guess = purpose.Classify(purpose.In{Name: f.Name, Proto: f.Proto, Port: f.FarPort, Dir: f.Dir, Local: f.LocalPort, Addr: f.Far})
 		}
 		v.Key = farKey(f.Name, f.Far)
-		if g, ok := given[v.Key]; ok {
-			v.Given = g.Name
+		if f.Name != "" {
+			v.Site = purpose.Site(f.Name)
+		}
+		if key, g, ok := givenFor(given, v.Key, v.Site); ok {
+			v.Given, v.GivenKey, v.GivenKind = g.Name, key, g.Kind
 			v.Known = true
-			v.Service, v.Doing = g.Name, g.Name
-			if v.Group == purpose.Unknown {
+			v.Service, v.Doing = g.Name, kindDoing(g.Kind, g.Name)
+			if g.Kind != "" {
+				v.Group = g.Kind
+			} else if v.Group == purpose.Unknown {
 				v.Group = purpose.Browsing
 			}
-			v.Basis = "Called " + g.Name + " here" + func() string {
-				if g.SetBy != "" {
-					return ", by " + g.SetBy
-				}
-				return ""
-			}() + "."
+			v.Basis = "Called " + g.Name + " here"
+			if w := kindWords[g.Kind]; w != "" {
+				v.Basis += ", " + w
+			}
+			if g.SetBy != "" {
+				v.Basis += ", by " + g.SetBy
+			}
+			v.Basis += "."
+			if strings.HasPrefix(key, "site:") {
+				v.Basis += " For all of " + v.Site + "."
+			}
 		}
 		out = append(out, v)
 	}
@@ -220,6 +267,13 @@ func (s *Server) handleConnections(w http.ResponseWriter, r *http.Request) {
 type farNameReq struct {
 	Key  string `json:"key"`
 	Name string `json:"name"`
+	Kind string `json:"kind"` // 1.230.0: games, video ... or "" for as panel guessed
+	/* Site: for the whole site of a "name:" key -- rustoria.uk for
+	 * eu1.rustoria.uk. The name for the one name, if there was one, goes:
+	 * the site's covers it. */
+	Site bool `json:"site"`
+	// Was: the key it was named under before, taken away when it isn't this one.
+	Was string `json:"was"`
 }
 
 // handleFarName is POST /api/connections/name: "Yes, call it..." (decision 268).
@@ -233,9 +287,15 @@ func (s *Server) handleFarName(w http.ResponseWriter, r *http.Request) {
 	if u != nil {
 		by = u.Username
 	}
-	err := s.cfg.Store.SetFarName(r.Context(), req.Key, req.Name, by, time.Now())
+	if req.Site && strings.HasPrefix(req.Key, "name:") {
+		req.Key = "site:" + purpose.Site(strings.TrimPrefix(req.Key, "name:"))
+	}
+	err := s.cfg.Store.SetFarName(r.Context(), req.Key, req.Name, req.Kind, by, time.Now())
+	if err == nil && req.Was != "" && req.Was != req.Key && strings.TrimSpace(req.Name) != "" {
+		_ = s.cfg.Store.SetFarName(r.Context(), req.Was, "", "", by, time.Now())
+	}
 	if errors.Is(err, store.ErrFarName) {
-		httpx.Fail(w, http.StatusBadRequest, "bad_name", "A name is 1 to 40 characters on one line.")
+		httpx.Fail(w, http.StatusBadRequest, "bad_name", "A name is 1 to 40 characters on one line, and one of the kinds offered.")
 		return
 	}
 	if err != nil {
@@ -244,6 +304,9 @@ func (s *Server) handleFarName(w http.ResponseWriter, r *http.Request) {
 	}
 	action := "core.connections.name"
 	detail := req.Name
+	if w := kindWords[req.Kind]; w != "" {
+		detail += " (" + w + ")"
+	}
 	if strings.TrimSpace(req.Name) == "" {
 		action, detail = "core.connections.unname", ""
 	}
