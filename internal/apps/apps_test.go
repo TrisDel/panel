@@ -30,7 +30,7 @@ func TestTheCatalogueHasItsRecipes(t *testing.T) {
 	for _, a := range All() {
 		ids = append(ids, a.ID)
 	}
-	if strings.Join(ids, " ") != "jellyfin plex syncthing trek" {
+	if strings.Join(ids, " ") != "jellyfin plex syncthing trek yuvomi" {
 		t.Errorf("catalogue: %v", ids)
 	}
 	if Jellyfin.ID != "jellyfin" || Jellyfin.WebPort() != 8096 || !Jellyfin.FirstRun {
@@ -421,5 +421,35 @@ func TestPlexRunsWithoutItsInit(t *testing.T) {
 	q.Ports = q.Ports[1:]
 	if q.Validate() == nil {
 		t.Error("a web path with no web port")
+	}
+}
+
+/* Yuvomi (1.231.0, the operator's answers of 23 December): run as its
+ * own account, so the image's entrypoint skips its root part (the chown
+ * and setpriv) and runs the command as it is, as it does on TrueNAS; at
+ * 3010, as TREK has 3000; documents in its own database, so no documents
+ * folder; household. */
+func TestYuvomisUnitStartsItsProgram(t *testing.T) {
+	a, ok := Get("yuvomi")
+	if !ok {
+		t.Fatal("no Yuvomi")
+	}
+	if a.Category != "household" || a.WebPort() != 3010 || !a.FirstRun || a.Addon != "yuvomi" {
+		t.Errorf("%+v", a)
+	}
+	u, err := a.UnitFile(UnitParams{Podman: "/usr/bin/podman", DataRoot: DataRoot, Folders: map[string]string{}, UID: 993, GID: 993})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"--workdir /app ", "--env PORT=3010 ", "--env DOCUMENT_STORAGE_LOCAL_ENABLED=false ",
+		"--volume /var/lib/panel/apps/yuvomi/data:/data ", "--volume /var/lib/panel/apps/yuvomi/backups:/backups ",
+		"--volume /var/lib/panel/apps/yuvomi/modules:/app/modules ", "--user 993:993 ", "--cap-drop=all ",
+		a.Ref() + " node server/index.js"} {
+		if !strings.Contains(u, want) {
+			t.Errorf("no %q:\n%s", want, u)
+		}
+	}
+	if strings.Contains(u, "/documents") {
+		t.Errorf("a documents folder:\n%s", u)
 	}
 }

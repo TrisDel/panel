@@ -411,10 +411,11 @@ const DefaultLibrary = "/srv/media"
 const DataRoot = "/var/lib/panel/apps"
 
 // Categories are the ones the Apps page groups by.
-var Categories = []string{"media", "files", "tools"}
+// "household" (1.231.0, Yuvomi): for running the house together.
+var Categories = []string{"media", "files", "household", "tools"}
 
 // Addons are the add-ons the panel has code for.
-var Addons = map[string]bool{"jellyfin": true, "syncthing": true, "trek": true, "plex": true}
+var Addons = map[string]bool{"jellyfin": true, "syncthing": true, "trek": true, "plex": true, "yuvomi": true}
 
 var (
 	idRE      = regexp.MustCompile(`^[a-z][a-z0-9]{1,15}$`)

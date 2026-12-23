@@ -44,7 +44,7 @@ const UNIT = {
 const STEP = { pending: 'waiting', running: 'running', done: 'done', skipped: 'skipped', failed: 'failed' };
 const STEP_KIND = { pending: 'off', running: 'off', done: 'ok', skipped: 'off', failed: 'bad' };
 
-const CATEGORY = { media: 'Media', files: 'Files', tools: 'Tools' };
+const CATEGORY = { media: 'Media', files: 'Files', household: 'Household', tools: 'Tools' };
 
 const ACTION = { install: 'Installing', remove: 'Removing', update: 'Updating', folders: 'Moving', move: 'Moving',
   drop: 'Removing an old copy of', gpu: 'Giving the graphics chip to',
@@ -63,7 +63,8 @@ const andNames = (xs) => (xs.length > 1 ? xs.slice(0, -1).join(', ') + ' and ' +
 
 // What still has to happen before an app is used, in a few words.
 const SETUP = { jellyfin: 'waiting for its administrator', syncthing: 'its web page has no password yet',
-  plex: 'not linked to a Plex account yet', trek: 'its first administrator isn’t made yet' };
+  plex: 'not linked to a Plex account yet', trek: 'its first administrator isn’t made yet',
+  yuvomi: 'its first administrator isn’t made yet' };
 
 /* An installed app as a row: how it is first, amber when it is wrong or
  * waits for somebody; an update; and whether it may be opened. */
@@ -192,7 +193,7 @@ export default async function mount(ctx) {
   const webURL = (a) => 'http://' + (host().includes(':') ? '[' + host() + ']' : host()) + ':' + a.web_port + (a.web_path || '');
   const firstAccount = (a) => (a.addon === 'plex' ? 'it is linked to your Plex account'
     : a.addon === 'syncthing' ? 'its password is set'
-    : a.addon === 'jellyfin' || a.addon === 'trek' ? 'it has its administrator' : 'it is set up');
+    : a.addon === 'jellyfin' || a.addon === 'trek' || a.addon === 'yuvomi' ? 'it has its administrator' : 'it is set up');
 
   /* --- the drawers --------------------------------------------------------
    *
@@ -258,6 +259,9 @@ export default async function mount(ctx) {
       : a.addon === 'trek' ? accountFields('Email of its first administrator',
         'At least 10 characters, with upper and lower case letters, a digit and a sign such as ! or #. '
         + 'TREK asks for a new one at the first sign-in.')
+      /* Yuvomi's (1.231.0): a name, by its own rules, and a password. */
+      : a.addon === 'yuvomi' ? accountFields('Name of its first administrator',
+        'At least 10 characters. You sign in to Yuvomi with this name and password.')
         : null;
     const install = act('Install', 'Starting…', async () => {
       const folders = {};
@@ -279,6 +283,10 @@ export default async function mount(ctx) {
       acct && a.addon === 'trek' ? el('p', { class: 'dim', text: 'TREK makes its first administrator with this '
         + 'email and password when it first starts. panel only keeps the email. Until TREK has them, its '
         + 'port stays shut, so nobody else on the network can get to it first.' })
+        : acct && a.addon === 'yuvomi' ? el('p', { class: 'dim', text: 'panel makes Yuvomi’s first administrator '
+        + 'with this name and password once it has started, and only keeps the name. The name is 3 to 64 letters, '
+        + 'digits, dots, hyphens or underscores. That administrator adds the rest of the family in Yuvomi. Until '
+        + 'then its port stays shut, so nobody else on the network can get to it first.' })
         : acct ? el('p', { class: 'dim', text: 'Its web page asks for this name and password. panel sets them '
         + 'once ' + a.name + ' has started, and doesn’t keep either. Until then its ports stay shut, so nobody '
         + 'else on the network can get to it first.' }) : null,
@@ -635,6 +643,8 @@ export default async function mount(ctx) {
       if (a.addon === 'plex') return 'Not linked to a Plex account yet. Until it is, its ports stay shut.';
       if (a.addon === 'trek') return 'Its first administrator isn’t made yet. Until it is, its port stays shut. '
         + 'If the install said TREK didn’t take the email and password, remove it with its data and install it again.';
+      if (a.addon === 'yuvomi') return 'Its first administrator isn’t made yet. Until it is, its port stays shut. '
+        + 'Remove it with its data and install it again to make one.';
       return 'Waiting to be set up.';
     }
     // Plex says it is not linked, though it was (1.137.0, decision 195).
@@ -642,7 +652,7 @@ export default async function mount(ctx) {
       return 'Plex says it isn’t linked to a Plex account any more, so its apps can’t find it. Link it again below.';
     }
     const extra = a.addon === 'syncthing' && st.user ? ' Its web page asks for the name ' + st.user + '.'
-      : a.addon === 'trek' && st.user ? ' Its first administrator is ' + st.user + '.' : '';
+      : (a.addon === 'trek' || a.addon === 'yuvomi') && st.user ? ' Its first administrator is ' + st.user + '.' : '';
     return (a.web_port ? 'Answering at ' + webURL(a) + ' on your local networks.' : 'Running.') + extra;
   };
 

@@ -3,7 +3,7 @@ title: Self-hosted
 section: Storage and apps
 order: 31
 help: apps
-description: Jellyfin, Plex, Syncthing and TREK, each in a container of its own.
+description: Jellyfin, Plex, Syncthing, TREK and Yuvomi, each in a container of its own.
 ---
 
 Self-hosted runs apps from panel's catalogue. Each app runs in its own
@@ -69,6 +69,7 @@ and Home show it under **Now playing**.
 | Plex | The same, with Plex's apps (amd64 only for now) | 32400 |
 | Syncthing | Keeps a folder in sync with your other devices | 8384 |
 | TREK | Plans trips | 3000 |
+| Yuvomi | The family planner: tasks, calendar, meals, shopping, budget | 3010 |
 
 panel only offers an app after we've tested it. We ran that exact app
 image on a machine like yours, and checked three things. Nothing in it
@@ -171,3 +172,12 @@ saves them, and panel doesn't keep them.
 password for its first administrator. TREK asks for a new password the
 first time you sign in. Remember to switch off its own sign-up page in
 its settings.
+
+**Yuvomi** is a planner for the whole household: tasks, a shared
+calendar, meals and shopping lists, a budget and documents. When you
+install it, you type a name and password for its first administrator.
+panel makes that account as soon as Yuvomi has started, and only keeps
+the name. Then you add the rest of the family in Yuvomi itself. Nobody
+can sign themselves up. Documents are kept in Yuvomi's own database, so
+a backup of Yuvomi has them too. It finds public holidays and the
+weather on the internet.

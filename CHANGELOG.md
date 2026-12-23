@@ -3,6 +3,16 @@
 All notable changes to panel, newest first. Each version lists what was
 added, changed, fixed or removed, and what it needs alongside it.
 
+## 1.231.0 — 23 December 2026
+
+### Added
+- Yuvomi in the catalogue, the family planner: tasks, a shared calendar,
+  meals and shopping lists, a budget and documents. panel makes its first
+  administrator at install, with the name and password you type, and
+  opens its page only then. It is offered once it has been tested on
+  each kind of machine.
+- A new kind in the catalogue, Household.
+
 ## 1.230.0 — 23 December 2026
 
 ### Added

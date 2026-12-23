@@ -8550,6 +8550,41 @@ try {
     problems.push('TREK installed says: ' + texts(tdc).slice(0, 400));
   }
   if (typeof tdone.stop === 'function') tdone.stop();
+  /* Yuvomi (1.231.0): a name and a password for its first administrator,
+   * under Household, sent with the install. */
+  const yuvomi = { id: 'yuvomi', name: 'Yuvomi', version: '2.101.1', category: 'household', summary: 'The family planner', about: 'About Yuvomi',
+    user: 'panel-yuvomi', web_port: 3010, first_run: true, addon: 'yuvomi', size: 1,
+    ports: [{ name: 'web', proto: 'tcp', port: 3010, scope: 'local', web: true }], folders: [], defaults: {},
+    offered: true, installed: false };
+  const yp = await mountWith(catalogue({ apps: [trek, yuvomi] }));
+  if (!/Yuvomi \| Household/.test(texts(yp.root))) problems.push('Yuvomi isn’t under Household: ' + texts(yp.root).slice(0, 300));
+  const ycard = await openRow(yp.root, 'Yuvomi');
+  const yi = ycard && buttons(ycard).find((b) => b.attrs['aria-label'] === 'Install Yuvomi');
+  if (!yi) problems.push('Yuvomi isn’t offered');
+  else {
+    await press(yi);
+    const yt = texts(drawer.body);
+    if (!/Name of its first administrator/.test(yt) || !/only keeps the name/.test(yt) || !/adds the rest of the family/.test(yt)) {
+      problems.push('Yuvomi\'s drawer says: ' + yt);
+    }
+    const [u, p1, p2] = walk(drawer.body).filter((n) => n.tagName === 'input');
+    u.value = 'robin';
+    p1.value = 'Correct horse 1';
+    p2.value = 'Correct horse 1';
+    asked.length = 0;
+    await press(buttons(drawer.body).find((b) => b.textContent === 'Install'));
+    if (!asked.some((x) => x.startsWith('POST /install') && x.includes('"account":{"user":"robin","password":"Correct horse 1"}'))) {
+      problems.push('Yuvomi\'s install sent ' + asked.join('; '));
+    }
+  }
+  if (typeof yp.stop === 'function') yp.stop();
+  const ydone = await mountWith(catalogue({ apps: [Object.assign({}, yuvomi, { installed: true, on: true, unit: 'active',
+    answering: true, set_up: true, installed_version: '2.101.1', folders_now: {}, addon_state: { set_up: true, user: 'robin' } })] }));
+  const ydc = (await openRow(ydone.root, 'Yuvomi')) || ydone.root;
+  if (!/Answering at http:\/\/[^ ]*:3010 on your local networks\. Its first administrator is robin\./.test(texts(ydc))) {
+    problems.push('Yuvomi installed says: ' + texts(ydc).slice(0, 400));
+  }
+  if (typeof ydone.stop === 'function') ydone.stop();
   if (problems.length) {
     console.error(`  FAIL the Apps page: ${problems.join('; ')}`);
     failed++;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Self-hosted — panel manual</title>
-<meta name="description" content="Jellyfin, Plex, Syncthing and TREK, each in a container of its own.">
+<meta name="description" content="Jellyfin, Plex, Syncthing, TREK and Yuvomi, each in a container of its own.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../brand/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../brand/favicon-32.png" sizes="32x32">
@@ -29,7 +29,7 @@
 <p>For Plex: in step 5, press <strong>Link to your Plex account</strong> and type the code from plex.tv/claim. In step 6, add a library for <code>/media</code> in Plex.</p>
 <p><strong>Check that it works.</strong> Play something on a TV. The Self-hosted page and Home show it under <strong>Now playing</strong>.</p>
 <h2 id="the-catalogue">The catalogue</h2>
-<div class="tablewrap"><table><thead><tr><th>App</th><th>What it does</th><th>Port</th></tr></thead><tbody><tr><td>Jellyfin</td><td>Your films, series and music, to watch anywhere at home</td><td>8096</td></tr><tr><td>Plex</td><td>The same, with Plex's apps (amd64 only for now)</td><td>32400</td></tr><tr><td>Syncthing</td><td>Keeps a folder in sync with your other devices</td><td>8384</td></tr><tr><td>TREK</td><td>Plans trips</td><td>3000</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>App</th><th>What it does</th><th>Port</th></tr></thead><tbody><tr><td>Jellyfin</td><td>Your films, series and music, to watch anywhere at home</td><td>8096</td></tr><tr><td>Plex</td><td>The same, with Plex's apps (amd64 only for now)</td><td>32400</td></tr><tr><td>Syncthing</td><td>Keeps a folder in sync with your other devices</td><td>8384</td></tr><tr><td>TREK</td><td>Plans trips</td><td>3000</td></tr><tr><td>Yuvomi</td><td>The family planner: tasks, calendar, meals, shopping, budget</td><td>3010</td></tr></tbody></table></div>
 <p>panel only offers an app after we've tested it. We ran that exact app image on a machine like yours, and checked three things. Nothing in it runs as root. It only listens where it should. And it starts again after being stopped. Apps that aren't offered are still listed, with the reason why.</p>
 <h2 id="installing">Installing</h2>
 <p>Press <strong>Install</strong> in an app's drawer. panel asks you for the app's folders, like where your films are, and lists your disks to choose from. It also asks for anything the app needs first, such as a username and password for Syncthing. Then it downloads the app, creates its account and folders, and starts it. You can follow the steps as it goes.</p>
@@ -51,11 +51,12 @@
 <p><strong>Plex</strong> reads the same folder as Jellyfin. It starts out locked down. It doesn't search your network, doesn't send usage data, and can't be reached from outside. Its port stays closed until you press <strong>Link to your Plex account</strong> and enter a code from plex.tv/claim.</p>
 <p><strong>Syncthing</strong> keeps a folder in sync with your other devices. You type a username and password for its page when you install it. Syncthing saves them, and panel doesn't keep them.</p>
 <p><strong>TREK</strong> plans trips. When you install it, you type an email address and password for its first administrator. TREK asks for a new password the first time you sign in. Remember to switch off its own sign-up page in its settings.</p>
+<p><strong>Yuvomi</strong> is a planner for the whole household: tasks, a shared calendar, meals and shopping lists, a budget and documents. When you install it, you type a name and password for its first administrator. panel makes that account as soon as Yuvomi has started, and only keeps the name. Then you add the rest of the family in Yuvomi itself. Nobody can sign themselves up. Documents are kept in Yuvomi's own database, so a backup of Yuvomi has them too. It finds public holidays and the weather on the internet.</p>
 </article>
 <nav class="pager" aria-label="Next and previous"><a class="prev" href="nas.html"><span>Previous</span>NAS</a><a class="next" href="status.html"><span>Next</span>Status</a></nav>
 </main>
 <aside class="toc" aria-label="On this page"><p class="navhead">On this page</p><ul><li><a href="#watch-your-films-with-jellyfin">Watch your films with Jellyfin</a></li><li><a href="#the-catalogue">The catalogue</a></li><li><a href="#installing">Installing</a></li><li><a href="#an-installed-app">An installed app</a></li><li><a href="#newer-versions">Newer versions</a></li><li><a href="#the-apps">The apps</a></li></ul></aside>
 </div>
-<footer class="foot"><p>panel 1.230.0 · the manual for this version · <a href="https://github.com/TrisDel/panel">Source code</a></p></footer>
+<footer class="foot"><p>panel 1.231.0 · the manual for this version · <a href="https://github.com/TrisDel/panel">Source code</a></p></footer>
 </body>
 </html>

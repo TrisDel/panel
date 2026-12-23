@@ -72,7 +72,7 @@ that it works.
 | [Access points](access-points.md) | MikroTik access points, their networks and devices |
 | [VPN](vpn.md) | Reaching home from somewhere else |
 | [NAS](nas.md) | Disks, mirrors and shared folders |
-| [Self-hosted](self-hosted.md) | Jellyfin, Plex, Syncthing and TREK |
+| [Self-hosted](self-hosted.md) | Jellyfin, Plex, Syncthing, TREK and Yuvomi |
 | [Status](status.md) | The machine itself: its disks, memory and checks |
 | [Activity](activity.md) | What happened, the logs and the audit trail |
 | [Accounts](accounts.md) | Who can sign in, and what they can do |

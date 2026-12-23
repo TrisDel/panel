@@ -20,7 +20,8 @@ later on the [Modules](modules.md) page.
   computers open them with your panel username and password. You can
   use two disks as a mirror, and every disk is checked once a month.
 - **Self-hosted apps.** Jellyfin and Plex for films and music, Syncthing
-  to keep folders in sync, and TREK to plan trips. Each one runs in its
+  to keep folders in sync, TREK to plan trips, and Yuvomi to plan the
+  household together. Each one runs in its
   own container, and only your home network can reach it.
 
 One box can do all of these. Or you can give each job its own box, all

@@ -237,6 +237,11 @@ func RegisterAppsVerbs(reg *Registry, cfg AppsConfig) {
 		tk.wait = cfg.FirstRunWait
 	}
 	m.addons["trek"] = tk
+	yv := newYuvomiAddon(m)
+	if cfg.FirstRunWait > 0 {
+		yv.wait = cfg.FirstRunWait
+	}
+	m.addons["yuvomi"] = yv
 	m.addons["plex"] = newPlexAddon(m)
 
 	needs := []UnveilPath{{Path: cfg.StateDir, Perms: "rwc"}, {Path: cfg.MediaStateDir, Perms: "rwc"},

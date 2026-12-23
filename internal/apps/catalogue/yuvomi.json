@@ -1,0 +1,36 @@
+{
+  "id": "yuvomi",
+  "name": "Yuvomi",
+  "version": "2.101.1",
+  "category": "household",
+  "summary": "The family planner: tasks, a shared calendar, meals and shopping lists, a budget and documents, in one place.",
+  "about": "Yuvomi is a planner for the whole household: tasks, a shared calendar, a weekly meal plan that becomes a shopping list, a budget with shared costs, birthdays and documents, for everyone in the house. Its first administrator is made here, with a name and a password, before its page opens to your network and VPN; that administrator adds the rest of the family in Yuvomi. Documents are kept in its own database, with everything else, so a backup of Yuvomi has them too. It looks up public holidays and the weather on services on the internet, and fetches its optional modules from GitHub, so those leave your home. Reached over plain HTTP on your network and VPN, so signing in with a passkey is not available.",
+  "homepage": "https://github.com/ulsklyc/yuvomi",
+  "image": "ghcr.io/ulsklyc/yuvomi",
+  "digest": "sha256:9dd5d4a54eecacbfc528b03034e29d5ce080450a661b8fcd419d3eb70881268e",
+  "sizes": {"amd64": 150913034, "arm64": 150714851},
+  "dirs": [
+    {"name": "data", "at": "/data"},
+    {"name": "backups", "at": "/backups"},
+    {"name": "modules", "at": "/app/modules"}
+  ],
+  "folders": [],
+  "ports": [
+    {"name": "Its web page", "proto": "tcp", "port": 3010, "scope": "local", "web": true}
+  ],
+  "env": [
+    {"name": "NODE_ENV", "value": "production"},
+    {"name": "PORT", "value": "3010"},
+    {"name": "DB_PATH", "value": "/data/yuvomi.db"},
+    {"name": "BACKUP_DIR", "value": "/backups"},
+    {"name": "MODULES_DIR", "value": "/app/modules"},
+    {"name": "DOCUMENT_STORAGE_LOCAL_ENABLED", "value": "false"},
+    {"name": "SESSION_SECURE", "value": "false"}
+  ],
+  "workdir": "/app",
+  "command": ["node", "server/index.js"],
+  "health": {"port": 3010, "path": "/health"},
+  "addon": "yuvomi",
+  "first_run": true,
+  "memory_high": "50%"
+}

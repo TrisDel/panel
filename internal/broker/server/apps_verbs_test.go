@@ -142,6 +142,7 @@ type appsFixture struct {
 	jf   *jellyfintest.Server
 	st   *syncthingtest.Server
 	tk   *fakeTrek
+	yv   *fakeYuvomi
 	sc   string // systemctl's log
 	dir  string
 	cfg  AppsConfig
@@ -183,6 +184,8 @@ func newAppsFixture(t *testing.T, before func(root string)) *appsFixture {
 	t.Cleanup(st.Close)
 	tk := newFakeTrek(filepath.Join(root, "apps", "trek.first.env"))
 	t.Cleanup(tk.srv.Close)
+	yv := newFakeYuvomi()
+	t.Cleanup(yv.srv.Close)
 	sc := filepath.Join(root, "systemctl.log")
 	systemctl := filepath.Join(root, "bin", "systemctl")
 	/* As systemctl does: disabling a unit that is not there is an error. */
@@ -193,7 +196,7 @@ func newAppsFixture(t *testing.T, before func(root string)) *appsFixture {
 	ac := AppsConfig{
 		StateDir: filepath.Join(root, "apps"), MediaStateDir: filepath.Join(root, "media"),
 		DataRoot: filepath.Join(root, "data"),
-		URLs:     map[string]string{"jellyfin": jf.URL, "syncthing": st.URL, "trek": tk.srv.URL},
+		URLs:     map[string]string{"jellyfin": jf.URL, "syncthing": st.URL, "trek": tk.srv.URL, "yuvomi": yv.srv.URL},
 		Folders:  map[string]string{"sync": "/srv/panel-test-sync"},
 		Version:  "1.109.0", Systemctl: []string{systemctl}, Arch: "riscv64", // no report ships for it: offered only when a test trusts it
 		Installer: f.in, Gate: f.gate, Logger: log.New(io.Discard, "", 0),
@@ -206,7 +209,7 @@ func newAppsFixture(t *testing.T, before func(root string)) *appsFixture {
 		appsFixtureTweak(&ac, ops)
 	}
 	RegisterAppsVerbs(f.reg, ac)
-	return &appsFixture{installFixture: f, ops: ops, jf: jf, st: st, tk: tk, dir: root, sc: sc, cfg: ac, unit: unitDir}
+	return &appsFixture{installFixture: f, ops: ops, jf: jf, st: st, tk: tk, yv: yv, dir: root, sc: sc, cfg: ac, unit: unitDir}
 }
 
 // app is one app's entry in the catalogue.
