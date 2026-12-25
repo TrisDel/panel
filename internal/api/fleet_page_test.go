@@ -74,3 +74,26 @@ func TestTheFleetPageHasEachPanelsUptimeAndThisOnesFacts(t *testing.T) {
 		t.Errorf("no uptime: %v", self)
 	}
 }
+
+/* A version waiting on another panel (1.232.0): what it said, on its row,
+ * so Home's card for it can say it is ready to install. */
+func TestAPanelsWaitingVersionIsOnItsRow(t *testing.T) {
+	a := mkTestPanel(t)
+	ctx := context.Background()
+	if err := a.st.PutPeer(ctx, store.Peer{Fingerprint: "cc33", Cert: []byte("c"), Name: "nuc", Address: "127.0.0.1:1"}); err != nil {
+		t.Fatal(err)
+	}
+	said := `{"v":1,"version":"1.231.1","staged":"1.231.2","status":{"level":"good","title":"Everything is working"}}`
+	if err := a.st.PeerSeen(ctx, "cc33", "", "", said, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	_, list := a.c.do("GET", "/api/fleet?home=1", "")
+	row := list["paired"].([]any)[0].(map[string]any)
+	if row["staged"] != "1.231.2" || row["version"] != "1.231.1" {
+		t.Errorf("row: %v", row)
+	}
+	// Nothing staged here, with no upgrade to ask: none said.
+	if v := a.srv.stagedVersion(ctx); v != "" {
+		t.Errorf("staged here: %q", v)
+	}
+}

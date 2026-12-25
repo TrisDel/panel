@@ -1366,13 +1366,41 @@ textarea.editor {
 .hnmoment .grow { flex: 1; min-width: 0; }
 .hnmoment.lvlwarn .hntime, .hnmoment.lvlbad .hntime { color: var(--caution); }
 /* Other panels on Home (1.202.0): Today's rows, as buttons that open a panel. */
-.hnothers { display: flex; flex-direction: column; }
-.hnother { display: flex; gap: 14px; padding: 9px 0; width: 100%; background: none; border: 0; border-bottom: 0.5px solid var(--rule); color: var(--ink); font: inherit; text-align: left; cursor: pointer; align-items: baseline; }
-.hnother:last-child { border-bottom: 0; }
-.hnothername { font-weight: 600; flex: none; }
-.hnother .grow { color: var(--muted); overflow-wrap: anywhere; }
-.hnother .grow.amber { color: var(--caution); }
-.hnother .chev { flex: none; color: var(--faint); font-size: 18px; }
+.hnothers { display: flex; flex-direction: column; gap: 10px; }
+/* A card for each other panel (1.232.0): side by side, wrapping past
+ * three; one alone is wide, in three columns; on a phone they stack. */
+.hnpanels { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.hnpanel { display: flex; flex-direction: column; gap: 12px; padding: 18px; background: var(--surface); border-radius: var(--r-card); box-shadow: var(--lift); min-width: 0; }
+.hnpanel.amber { box-shadow: inset 0 0 0 1px var(--caution); }
+.hnpanel.quiet { background: var(--sunk); }
+.hnpanels.one { grid-template-columns: minmax(0, 1fr); }
+.hnpanels.one .hnpanel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; padding: 20px 22px; }
+.hnpwho, .hnpjobs, .hnpmods { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.hnphead { display: flex; align-items: center; gap: 10px; }
+.hnpicon { flex: none; width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--k, var(--muted)); background: var(--sunk); }
+.hnpname { display: flex; flex-direction: column; min-width: 0; }
+.hnpname strong { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.hnpwhat { font-size: 13.5px; color: var(--muted); }
+.hnpstate { align-self: flex-start; font-size: 13.5px; color: var(--marine); background: var(--marine-wash); padding: 3px 10px; border-radius: 999px; }
+.hnpver { font-size: 14px; }
+.hnpnote { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 10px; background: var(--caution-wash); color: var(--caution); }
+.hnpnotetext { font-size: 14px; font-weight: 500; }
+.hnpnotedetail { font-size: 13px; }
+.hnpnote .btn { align-self: flex-start; }
+.hnpsub { font-size: 12.5px; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: .4px; }
+.hnpjob { display: flex; flex-direction: column; gap: 1px; font-size: 14px; }
+.hnpjobhead { font-weight: 500; }
+.hnpjobdetail { color: var(--muted); font-size: 13.5px; overflow-wrap: anywhere; }
+.hnpjob.amber .hnpjobhead { color: var(--caution); }
+.hnpchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.hnpchip { font-size: 12.5px; padding: 3px 9px; border-radius: 999px; background: var(--sunk); color: var(--ink); }
+.hnpanel.quiet .hnpchip { background: var(--surface); }
+.hnpfoot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; padding-top: 10px; border-top: 0.5px solid var(--rule); }
+.hnpanels.one .hnpfoot { border-top: 0; padding-top: 0; }
+.hnplink { background: none; border: 0; padding: 8px 0; min-height: 44px; font: inherit; font-size: 14px; font-weight: 500; color: var(--marine); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.hnplink:hover { text-decoration: underline; }
+.hnpfoot .hnplink { margin-left: auto; }
+@media (max-width: 640px) { .hnpanels.one .hnpanel { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 .hntime { flex: none; width: 48px; color: var(--faint); font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
 .hnquiet { margin: 0; padding: 9px 0; color: var(--muted); }
 .hnold { margin: 8px 0 0; font-size: 13px; }

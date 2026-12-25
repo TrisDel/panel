@@ -3,6 +3,21 @@
 All notable changes to panel, newest first. Each version lists what was
 added, changed, fixed or removed, and what it needs alongside it.
 
+## 1.232.0 — 25 December 2026
+
+### Changed
+- Home has a card for each of your other panels, right under the tiles.
+  Each card says what the panel is, its version, the modules it runs,
+  and a line for each job, like its disks or its apps. What needs a look
+  on it shows in amber on its card. A new version ready there has an
+  **Install on** button, for a panel that shares accounts with this one.
+- What needs a look on another panel is no longer listed again under
+  Worth a look. The sentence at the top still counts it.
+- Panels tell each other when a new version is waiting to be installed.
+
+### Removed
+- The list of other panels under Today. The cards replace it.
+
 ## 1.231.2 — 25 December 2026
 
 ### Changed

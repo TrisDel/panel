@@ -3,13 +3,14 @@ title: Home
 section: Using panel
 order: 12
 help: home
-description: A sentence, four tiles, what's worth a look, the traffic, and today.
+description: A sentence, four tiles, a card for each other panel, what's worth a look, the traffic, and today.
 ---
 
 Home tells you how things are in one sentence, like "Everything is
 fine." or "Two things need a look." The line under it says whether the
-internet is up and who's home. Below that you'll find four tiles, what's
-worth a look, the traffic, what happened today, and your other panels.
+internet is up and who's home. Below that you'll find four tiles, a
+card for each of your other panels, what's worth a look, the traffic,
+and what happened today.
 
 While panel is still waiting for the machine to answer, Home shows grey
 shapes where everything will go, and doesn't say anything yet.
@@ -35,15 +36,15 @@ to show isn't drawn.
 This part only shows up when there's something to look at, in amber.
 That can be one of these:
 
-- A problem on any page, or on another panel.
+- A problem on any page.
 - A [request from another panel](fleet.md#requests) waiting for your
   answer.
 - A new version that's ready to install.
 - Debian's updates, if they need a restart or failed.
 
-Click one to go to what it's about. If another panel isn't answering,
-that shows on its own card, not here. A panel that's switched off isn't
-a problem.
+Click one to go to what it's about. What needs a look on another panel
+shows on its card, not here. The sentence at the top still counts it,
+like "Two things need a look, on nuc."
 
 ## Traffic
 
@@ -73,9 +74,22 @@ Click a line to go to what it's about. The whole week is on
 
 ## Other panels
 
-Once this panel is [paired](panels.md#pair-two-panels) with others, each one
-gets a line here. The line says how it's doing, like "Disk 2 failing"
-or "Not answering", and turns amber when something's wrong. Click one
-to see its disks, apps, internet and devices, and to **Manage** it if
-it shares accounts with this panel. **All of them** opens Settings ›
-Other panels, with a card for each and everything else.
+Once this panel is [paired](panels.md#pair-two-panels) with others,
+each one gets a card, right under the tiles. One other panel gets one
+wide card. Two or more get a card each, side by side. A card says:
+
+- **What it is:** its name, and whether it's a router, a NAS or runs
+  apps.
+- **Its version,** and whether that's the same as this panel's.
+- **What needs a look on it,** in amber: a problem it has, or a new
+  version that's ready to install there. If it shares accounts with this
+  panel, **Install on** takes you to its update page, where you install
+  it as usual.
+- **What it does:** a line for each job, like its disks and free space,
+  or the apps it runs.
+- **Its modules,** and how long it's been up.
+
+**Manage** switches to that panel, if it shares accounts with this one.
+A panel that isn't answering says so in amber, with what it said last.
+It isn't counted as a problem, because it may only be switched off.
+**All of them** opens Settings › Other panels.

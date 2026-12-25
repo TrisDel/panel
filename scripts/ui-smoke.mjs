@@ -9530,10 +9530,17 @@ try {
     },
     channels: ['home.cards.core.fleet.read'],
   });
+  // What the panel said of itself (1.232.0): its version, modules, a version waiting there.
+  let fleetRow = { fingerprint: '0123456789abcdef' + 'f'.repeat(48), name: 'nas', share: 'accounts', can_manage: true, version: '1.231.1',
+    staged: '1.231.2', uptime_sec: 86400 * 12, modules: [{ id: 'nas', name: 'NAS' }, { id: 'apps', name: 'Self-hosted' }, { id: 'backup', name: 'Backups' }],
+    status: { level: 'bad', title: 'One thing needs attention' }, last_seen: new Date(Date.now() - 3600e3).toISOString() };
+  const asked = [];
   globalThis.fetch = async (path) => {
     let b = {};
+    asked.push(String(path));
     if (String(path) === '/api/home') b = body();
     if (String(path) === '/api/prefs/core') b = { body: {} };
+    if (String(path) === '/api/fleet?home=1') b = { self: { name: 'router' }, paired: [fleetRow], seen: [] };
     const text = JSON.stringify(b);
     return { ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => b, text: async () => text };
   };
@@ -9543,33 +9550,41 @@ try {
   const texts = (n) => walk(n).map((k) => (k.children && k.children.length ? '' : k.textContent || '')).filter(Boolean).join(' | ');
   const looks = (root) => walk(root).filter((n) => /\bhnlook\b/.test(cls(n))).map((n) => texts(n) + ' > ' + (n.attrs.href || '')).join(' || ');
   const heading = (root) => (walk(root).find((n) => /\bhntitle\b/.test(cls(n))) || {}).textContent;
+  const cardsOf = (root) => walk(root).filter((n) => /\bhnpanel\b/.test(cls(n)));
   const problems = [];
   try {
+    app.adopt({ user: { username: 'smoke', id: 1 }, grants: ['**'], csrf: 'stub', server: { version: '1.231.2', uptime: 1, dev: false } });
     let main = el('div', {});
     await app.homeNowView(main);
     await tick();
-    if (heading(main) !== 'One thing needs a look.' || looks(main) !== 'Nas: disk 2 is failing | nas | \u203a > #panels') {
-      problems.push('the paired panel\u2019s problem, once: ' + heading(main) + ' / ' + looks(main));
+    /* A card for each other panel (1.232.0): its problem and the version
+     * waiting there are on its card, counted in the heading, not again
+     * under Worth a look. */
+    if (heading(main) !== 'Two things need a look, on nas.' || looks(main) !== '') {
+      problems.push('the paired panel\u2019s things, counted once: ' + heading(main) + ' / ' + looks(main));
     }
     if (/password was reset/.test(texts(main))) problems.push('another panel wrote this panel\u2019s Home');
-    /* Other panels (1.202.0, decision 412): a line a panel, under Today,
-     * a job's line where its cards say, amber; opened, its look. */
-    const others = walk(main).find((n) => /\bhnothers\b/.test(cls(n)));
-    const rows = others ? walk(others).filter((n) => /\bhnother\b/.test(cls(n))) : [];
-    if (!others || others.hidden || rows.length !== 1 || texts(rows[0]) !== 'nas | Disk 2 failing | \u203a' || !/\bamber\b/.test(cls(rows[0]))) {
-      problems.push('Other panels on Home: ' + (others ? texts(others) + ' / ' + rows.map(cls).join() : 'none'));
-    } else {
-      for (const fn of (rows[0]._on && rows[0]._on.click) || []) fn({});
-      if (typeof rows[0].onclick === 'function') rows[0].onclick({});
-      await tick();
-      const d = document.querySelector('.drawer-body');
-      if (!/disk 2 is failing/.test(texts(d)) || !/Disks/.test(texts(d)) || !/Other panels/.test(texts(d))) problems.push('a panel opened from Home: ' + texts(d));
+    const cs = cardsOf(main);
+    const t = cs.length ? texts(cs[0]) : '';
+    for (const want of ['nas', 'NAS \u00b7 Self-hosted', 'Version 1.231.1', ' \u00b7 one behind this panel', 'Disk 2 is failing',
+      '1.231.2 is ready to install', 'Install on nas', 'NAS', 'Self-hosted', 'Backups', 'Up 12 days \u00b7 Shares accounts', 'Manage nas \u203a']) {
+      if (!t.split(' | ').includes(want)) problems.push('the card has no ' + JSON.stringify(want) + ': ' + t);
     }
+    if (cs.length !== 1 || !/\bamber\b/.test(cls(cs[0]))) problems.push('one amber card: ' + cs.map(cls).join());
+    const box = walk(main).find((n) => /\bhnpanels\b/.test(cls(n)));
+    if (!box || !/\bone\b/.test(cls(box))) problems.push('one card alone isn\u2019t wide');
+    // Right under the tiles.
+    const hn = walk(main).find((n) => /^hn$/.test(cls(n)));
+    const order = hn ? hn.children.map((n) => cls(n).split(' ')[0]) : [];
+    if (order.indexOf('hnothers') !== order.indexOf('hntiles') + 1) problems.push('not under the tiles: ' + order.join());
+    // Home reads the list without asking the network again.
+    if (!asked.includes('/api/fleet?home=1') || asked.includes('/api/fleet')) problems.push('the list: ' + asked.join());
     const alone = app.homeOthers([{ key: 'sys/status' }], new Map([['sys/status', {}]]));
     if (alone.length) problems.push('Other panels with no other panel: ' + JSON.stringify(alone));
     try { window.listeners.hashchange(); } catch { /* cleanup ran */ }
-    // Not answering: its card's words, once; its own cards say nothing more.
+    // Not answering: its card says so, amber, and nothing counts it.
     summary = { type: 'status', level: 'warn', note: 'not answering', status: { text: 'Not answering', detail: 'Last heard Sep 29 14:02' } };
+    fleetRow = { ...fleetRow, status: { level: 'good', title: 'Everything is working' } };
     main = el('div', {});
     await app.homeNowView(main);
     await tick();
@@ -9577,12 +9592,28 @@ try {
     if (heading(main) !== 'Everything is fine.' || looks(main) !== '') {
       problems.push('a panel not answering: ' + heading(main) + ' / ' + looks(main));
     }
-    // On Other panels it says so, amber, and not its cards' last words.
-    const quiet = walk(main).filter((n) => /\bhnother\b/.test(cls(n)));
-    if (quiet.length !== 1 || texts(quiet[0]) !== 'nas | Not answering | \u203a' || !/\bamber\b/.test(cls(quiet[0]))) {
-      problems.push('a panel not answering, on Other panels: ' + quiet.map(texts).join(' / '));
+    const q = cardsOf(main);
+    const qt = q.length ? texts(q[0]) : '';
+    if (q.length !== 1 || !/Not answering since/.test(qt) || !/Its last word was: Everything is working\. It may be off/.test(qt)
+      || !/when last heard/.test(qt) || /ready to install|Disk 2/.test(qt) || !/What to try/.test(qt) || !/\bquiet\b/.test(cls(q[0]))) {
+      problems.push('a panel not answering, on its card: ' + qt);
     }
     try { window.listeners.hashchange(); } catch { /* cleanup ran */ }
+    // The model alone: several cards, each as it is.
+    const many = app.homePanelCards([
+      { key: 'a', fp: 'aaaaaaaaaaaaaaaa', name: 'office', state: 'Everything is working', bad: false, detail: '', jobs: [{ icon: 'data', text: 'Disks are fine \u00b7 1.4 TB free', bad: false }] },
+      { key: 'b', fp: 'bbbbbbbbbbbbbbbb', name: 'shed', state: 'Checking', bad: false, detail: '', jobs: [] },
+    ], { paired: [{ fingerprint: 'a'.repeat(64), share: 'see', version: '1.231.2', modules: [{ id: 'nas', name: 'NAS' }] },
+      { fingerprint: 'b'.repeat(64), share: 'see', version: '1.229.2' }] }, '1.231.2');
+    if (many[0].needs || many[0].state !== 'Everything is working' || many[0].versionNote !== 'the same as this panel'
+      || many[0].jobs[0].head !== 'Disks are fine' || many[0].jobs[0].detail !== '1.4 TB free' || many[0].canManage) {
+      problems.push('office: ' + JSON.stringify(many[0]));
+    }
+    if (many[1].needs || many[1].gone || many[1].notices.length) problems.push('a panel still being checked: ' + JSON.stringify(many[1]));
+    const fine = app.homeSentence([], new Map(), [], null, ['router'], [{ name: 'nuc', needs: 0, answering: true }]);
+    if (fine.title !== 'Everything is fine.' || !/nuc is working too\./.test(fine.line)) problems.push('all well: ' + JSON.stringify(fine));
+    const both = app.homeSentence([{}], new Map(), [], null, ['router'], [{ name: 'nuc', needs: 1, answering: true }, { name: 'office', needs: 1, answering: true }]);
+    if (both.title !== 'Three things need a look.' || !/nuc and office need a look, below\./.test(both.line)) problems.push('here and there: ' + JSON.stringify(both));
   } catch (err) {
     problems.push(err.stack);
   } finally {
@@ -9593,7 +9624,7 @@ try {
     console.error(`  FAIL other panels on Home: ${problems.join('; ')}`);
     failed++;
   } else {
-    console.log('  ok   a paired panel\u2019s problems are worth a look once, through its own card, and none of another\u2019s cards speaks for it');
+    console.log('  ok   a card for each other panel on Home: its version, modules, what needs a look and how to get to it, counted once, and none of another\u2019s cards speaks for it');
   }
 } catch (err) {
   console.error(`  FAIL other panels on Home can’t be driven: ${err.message}`);
@@ -12987,14 +13018,15 @@ try {
   };
   const latest = new Map(Object.entries(cardsOk));
 
-  // Worth a look: a problem card, not another panel's card by card; a version ready; Debian's restart.
+  /* Worth a look: a problem card, none of another panel's (its card on
+   * Home says them, 1.232.0); a version ready; Debian's restart. */
   let looks = app.homeLooks(catalog, latest, null, null);
   if (looks.length) problems.push('worth a look while all is well: ' + JSON.stringify(looks));
   latest.set('nas/disks', { type: 'status', level: 'bad', msg: 'a disk is nearly full' });
   latest.set('peer:0123456789abcdef/panel', { type: 'status', level: 'bad', msg: 'office has a problem' });
   looks = app.homeLooks(catalog, latest, { staged: { version: '1.156.0' }, panels: { staged_from: 'office' } }, { restart: { needed: true } });
   const said = looks.map((x) => x.text + ' > ' + x.href).join(' | ');
-  if (said !== 'A disk is nearly full > #m/nas | Office has a problem > #panels | Version 1.156.0 is ready to install > #maint | Debian\u2019s updates need a restart to finish > #maint') {
+  if (said !== 'A disk is nearly full > #m/nas | Version 1.156.0 is ready to install > #maint | Debian\u2019s updates need a restart to finish > #maint') {
     problems.push('worth a look: ' + said);
   }
   if (app.homeLooks(catalog, latest, { staged: { version: '1.156.0' }, pending: true, panels: { staged_from: 'office' } }, null).some((x) => x.key === 'upgrade')) {
@@ -13003,7 +13035,7 @@ try {
 
   // The sentence: counted, the internet, who is home with you first; Checking before anything is known.
   let st = app.homeSentence(looks, latest, catalog, [{ name: 'Anna' }, { name: 'Robin', you: true }]);
-  if (st.title !== 'Four things need a look.' || st.line !== 'The internet is up. You and Anna are home.') problems.push('the sentence: ' + st.title + ' / ' + st.line);
+  if (st.title !== 'Three things need a look.' || st.line !== 'The internet is up. You and Anna are home.') problems.push('the sentence: ' + st.title + ' / ' + st.line);
   st = app.homeSentence([], new Map(Object.entries(cardsOk)), catalog, []);
   if (st.title !== 'Everything is fine.' || st.line !== 'The internet is up. Nobody is home.') problems.push('the calm sentence: ' + st.title + ' / ' + st.line);
   st = app.homeSentence([], new Map([['net/internet', { level: 'bad', msg: 'can’t reach 1.1.1.1' }]]), catalog, null);
@@ -13342,8 +13374,8 @@ try {
       const page = find(main, 'hn');
       const order = page ? page.children.map((n) => clsOf(n).split(' ')[0]) : [];
       if (!box || box.hidden || !sec) { problems.push(kind + ' has no traffic on Home'); await leave(); continue; }
-      // Other panels after Today (1.202.0).
-      if (order.join(' ') !== 'hnhead hntiles hnlooks hntrafficbox hntoday hnothers') {
+      // Other panels right under the tiles (1.232.0; after Today from 1.202.0).
+      if (order.join(' ') !== 'hnhead hntiles hnothers hnlooks hntrafficbox hntoday') {
         problems.push(kind + ': the traffic isn’t between worth a look and today: ' + order.join(' '));
       }
       const head = find(sec, 'hnhead3');

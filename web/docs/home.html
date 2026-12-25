@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home — panel manual</title>
-<meta name="description" content="A sentence, four tiles, what's worth a look, the traffic, and today.">
+<meta name="description" content="A sentence, four tiles, a card for each other panel, what's worth a look, the traffic, and today.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="../brand/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../brand/favicon-32.png" sizes="32x32">
@@ -18,7 +18,7 @@
 <main class="doc"><article>
 <p class="crumb"><span>Using panel</span><a class="jump" href="#contents">Every page</a></p>
 <h1>Home</h1>
-<p>Home tells you how things are in one sentence, like &quot;Everything is fine.&quot; or &quot;Two things need a look.&quot; The line under it says whether the internet is up and who's home. Below that you'll find four tiles, what's worth a look, the traffic, what happened today, and your other panels.</p>
+<p>Home tells you how things are in one sentence, like &quot;Everything is fine.&quot; or &quot;Two things need a look.&quot; The line under it says whether the internet is up and who's home. Below that you'll find four tiles, a card for each of your other panels, what's worth a look, the traffic, and what happened today.</p>
 <p>While panel is still waiting for the machine to answer, Home shows grey shapes where everything will go, and doesn't say anything yet.</p>
 <h2 id="the-tiles">The tiles</h2>
 <p>The tiles depend on what the machine does:</p>
@@ -26,8 +26,8 @@
 <p>If the machine does more than one of these, you get the most important tile of each first. Click a tile to open its page. A tile with nothing to show isn't drawn.</p>
 <h2 id="worth-a-look">Worth a look</h2>
 <p>This part only shows up when there's something to look at, in amber. That can be one of these:</p>
-<ul><li>A problem on any page, or on another panel.</li><li>A <a href="fleet.html#requests">request from another panel</a> waiting for your answer.</li><li>A new version that's ready to install.</li><li>Debian's updates, if they need a restart or failed.</li></ul>
-<p>Click one to go to what it's about. If another panel isn't answering, that shows on its own card, not here. A panel that's switched off isn't a problem.</p>
+<ul><li>A problem on any page.</li><li>A <a href="fleet.html#requests">request from another panel</a> waiting for your answer.</li><li>A new version that's ready to install.</li><li>Debian's updates, if they need a restart or failed.</li></ul>
+<p>Click one to go to what it's about. What needs a look on another panel shows on its card, not here. The sentence at the top still counts it, like &quot;Two things need a look, on nuc.&quot;</p>
 <h2 id="traffic">Traffic</h2>
 <p>This shows what goes in and out of your internet port. You'll see the download and upload speed right now. You'll also see the highest speed of each in the last day. panel leaves out the first reading after it was off, so a restart doesn't count as a peak. Below that is a chart of the last minute. Use the buttons to switch to the last hour, day or 30 days.</p>
 <p>To chart a different port, pick it from the list next to those buttons. Press <strong>Keep</strong> to make it the default, here and on the old Home.</p>
@@ -36,12 +36,14 @@
 <h2 id="today">Today</h2>
 <p>This is what happened today, one line per event. That includes a device showing up for the first time, a cable plugged in or pulled out, and the internet going down or coming back. It also includes sign-ins, changes that were kept or undone, and VPN devices connecting and disconnecting. Click a line to go to what it's about. The whole week is on <a href="activity.html">Activity</a>.</p>
 <h2 id="other-panels">Other panels</h2>
-<p>Once this panel is <a href="panels.html#pair-two-panels">paired</a> with others, each one gets a line here. The line says how it's doing, like &quot;Disk 2 failing&quot; or &quot;Not answering&quot;, and turns amber when something's wrong. Click one to see its disks, apps, internet and devices, and to <strong>Manage</strong> it if it shares accounts with this panel. <strong>All of them</strong> opens Settings › Other panels, with a card for each and everything else.</p>
+<p>Once this panel is <a href="panels.html#pair-two-panels">paired</a> with others, each one gets a card, right under the tiles. One other panel gets one wide card. Two or more get a card each, side by side. A card says:</p>
+<ul><li><strong>What it is:</strong> its name, and whether it's a router, a NAS or runs apps.</li><li><strong>Its version,</strong> and whether that's the same as this panel's.</li><li><strong>What needs a look on it,</strong> in amber: a problem it has, or a new version that's ready to install there. If it shares accounts with this panel, <strong>Install on</strong> takes you to its update page, where you install it as usual.</li><li><strong>What it does:</strong> a line for each job, like its disks and free space, or the apps it runs.</li><li><strong>Its modules,</strong> and how long it's been up.</li></ul>
+<p><strong>Manage</strong> switches to that panel, if it shares accounts with this one. A panel that isn't answering says so in amber, with what it said last. It isn't counted as a problem, because it may only be switched off. <strong>All of them</strong> opens Settings › Other panels.</p>
 </article>
 <nav class="pager" aria-label="Next and previous"><a class="prev" href="keeping-changes.html"><span>Previous</span>Changes that wait to be kept</a><a class="next" href="household.html"><span>Next</span>Household</a></nav>
 </main>
 <aside class="toc" aria-label="On this page"><p class="navhead">On this page</p><ul><li><a href="#the-tiles">The tiles</a></li><li><a href="#worth-a-look">Worth a look</a></li><li><a href="#traffic">Traffic</a></li><li><a href="#today">Today</a></li><li><a href="#other-panels">Other panels</a></li></ul></aside>
 </div>
-<footer class="foot"><p>panel 1.231.2 · the manual for this version · <a href="https://github.com/TrisDel/panel">Source code</a></p></footer>
+<footer class="foot"><p>panel 1.232.0 · the manual for this version · <a href="https://github.com/TrisDel/panel">Source code</a></p></footer>
 </body>
 </html>

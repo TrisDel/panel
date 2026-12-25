@@ -386,6 +386,9 @@ type Facts struct {
 	Features []string `json:"features,omitempty"`
 	// Release is the release it can pass on to a panel sharing accounts (1.120.0).
 	Release *FactRelease `json:"release,omitempty"`
+	/* Staged is a version waiting here to be installed (1.232.0): the
+	 * other panels' Home says so on this one's card. */
+	Staged string `json:"staged,omitempty"`
 }
 
 type FactModule struct {
@@ -463,8 +466,21 @@ func (s *Server) myFacts(ctx context.Context, f *fleetState) Facts {
 	st, up := s.statusLine(ctx)
 	fa := Facts{V: 1, Name: f.name, Fingerprint: f.id.Fingerprint, Version: s.cfg.Version,
 		Status: st, UptimeSec: up, At: time.Now().UTC(), Modules: s.myModules(),
-		Features: []string{FeatureAccounts, FeatureManage}, Release: s.offeredRelease(ctx)}
+		Features: []string{FeatureAccounts, FeatureManage}, Release: s.offeredRelease(ctx), Staged: s.stagedVersion(ctx)}
 	return fa
+}
+
+/* stagedVersion is the version staged here and not yet installed, or
+ * "": one being tried (pending) is not waiting for anybody. */
+func (s *Server) stagedVersion(ctx context.Context) string {
+	if s.cfg.Broker == nil {
+		return ""
+	}
+	v, err := s.upgradeView(ctx)
+	if err != nil || v.Staged == nil || v.Pending != nil || v.Staged.Version == s.cfg.Version {
+		return ""
+	}
+	return cleanText(v.Staged.Version, 40)
 }
 
 // myModules is what this panel does, as it tells others: its modules on.
@@ -972,6 +988,8 @@ type panelRow struct {
 	PairAddress string `json:"pair_address,omitempty"`
 	// How long it has been up, as it last said (1.179.0, the Fleet page).
 	Uptime int64 `json:"uptime_sec,omitempty"`
+	// Staged: a version waiting there to be installed, as it last said (1.232.0).
+	Staged string `json:"staged,omitempty"`
 }
 
 // handleFleet is GET /api/fleet: this panel, the paired ones, and the
@@ -1003,7 +1021,7 @@ func (s *Server) handleFleet(w http.ResponseWriter, r *http.Request) {
 		}
 		var fa Facts
 		if p.Facts != "" && json.Unmarshal([]byte(p.Facts), &fa) == nil {
-			row.Version, row.Modules, row.Uptime = fa.Version, fa.Modules, fa.UptimeSec
+			row.Version, row.Modules, row.Uptime, row.Staged = fa.Version, fa.Modules, fa.UptimeSec, cleanText(fa.Staged, 40)
 			st := fa.Status
 			row.Status = &st
 			row.CanShare = slices.Contains(fa.Features, FeatureAccounts)
@@ -1031,7 +1049,7 @@ func (s *Server) handleFleet(w http.ResponseWriter, r *http.Request) {
 		}
 		var fa Facts
 		if p.Facts != "" && json.Unmarshal([]byte(p.Facts), &fa) == nil {
-			row.Version, row.Modules, row.Uptime = fa.Version, fa.Modules, fa.UptimeSec
+			row.Version, row.Modules, row.Uptime, row.Staged = fa.Version, fa.Modules, fa.UptimeSec, cleanText(fa.Staged, 40)
 			st := fa.Status
 			row.Status = &st
 		}
@@ -1079,12 +1097,16 @@ func (s *Server) handleFleet(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	// Asked again, in the background: the page follows core.fleet.
-	go func() {
-		bg := context.WithoutCancel(ctx)
-		f.mdns.Query()
-		s.readPeers(bg, f, false)
-	}()
+	/* Asked again, in the background: the page follows core.fleet. Not
+	 * for Home (?home=1, 1.232.0), which reads the list every minute for
+	 * its panel cards and has no need to ask the network each time. */
+	if r.URL.Query().Get("home") != "1" {
+		go func() {
+			bg := context.WithoutCancel(ctx)
+			f.mdns.Query()
+			s.readPeers(bg, f, false)
+		}()
+	}
 	self := map[string]any{"name": f.name, "fingerprint": f.id.Fingerprint, "short": fleet.Short(f.id.Fingerprint),
 		"version": s.cfg.Version, "certificate": certificateRow(s.cfg.CertFingerprint)}
 	/* The Fleet page (1.179.0; design/appliances.md, decisions 347-349)

@@ -1,5 +1,5 @@
 {
- "version": "1.231.2",
+ "version": "1.232.0",
  "topics": {
   "about": {
    "title": "Maintenance",
@@ -320,7 +320,7 @@
    "page": "docs/home.html",
    "lead": [
     {
-     "text": "Home tells you how things are in one sentence, like \"Everything is fine.\" or \"Two things need a look.\" The line under it says whether the internet is up and who's home. Below that you'll find four tiles, what's worth a look, the traffic, what happened today, and your other panels."
+     "text": "Home tells you how things are in one sentence, like \"Everything is fine.\" or \"Two things need a look.\" The line under it says whether the internet is up and who's home. Below that you'll find four tiles, a card for each of your other panels, what's worth a look, the traffic, and what happened today."
     },
     {
      "text": "While panel is still waiting for the machine to answer, Home shows grey shapes where everything will go, and doesn't say anything yet."

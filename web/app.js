@@ -4304,13 +4304,13 @@ const andList = (names) => (names.length < 2 ? names.join('')
 export function homeLooks(catalog, latest, upgrade, os) {
   const out = [];
   for (const e of catalog || []) {
-    if (e.panel && !/^peer:[0-9a-f]{16}\/panel$/.test(e.key)) continue;
+    /* Another panel's things are on its card on Home (1.232.0, the
+     * operator's answer of 25 December), not here as well; the heading
+     * counts them. Not answering is not one (decision 50, again at
+     * 1.178.0, decision 342): the card says it, nothing counts it. */
+    if (e.panel) continue;
     const c = latest.get(e.key);
     if (!c || (c.level !== 'bad' && c.level !== 'warn')) continue;
-    /* Another panel not answering is said on its own card, not here: a
-     * panel switched off is not a problem (decision 50, again at 1.178.0,
-     * decision 342). What it says is wrong with it still is. */
-    if (e.panel && c.level !== 'bad') continue;
     const said = c.msg ? c.msg.charAt(0).toUpperCase() + c.msg.slice(1) : e.title + ' needs a look';
     // A card with no page of its own is said, and opens nothing (1.176.0: it opened the old Home).
     out.push({ key: e.key, text: said, where: e.title, href: e.link ? '#' + e.link : null });
@@ -4330,9 +4330,16 @@ export function homeLooks(catalog, latest, upgrade, os) {
 /* homeSentence is the heading and the line under it. Nothing reporting
  * yet is "Checking"; a problem is counted in the heading; the line says
  * the internet, then who is home (when the panel knows its people). */
-export function homeSentence(looks, latest, catalog, people, kinds) {
+export function homeSentence(looks, latest, catalog, people, kinds, panels) {
   const known = (catalog || []).filter((e) => !e.panel && latest.has(e.key));
-  const title = looks.length ? (NUMBER_WORDS[looks.length] || String(looks.length)) + (looks.length === 1 ? ' thing needs' : ' things need') + ' a look.'
+  /* panels (1.232.0): Home's cards of the other panels, whose own things
+   * are counted here too -- "on nuc" when they are all another's. */
+  const ps = panels || [];
+  const theirs = ps.reduce((n, p) => n + p.needs, 0);
+  const n = looks.length + theirs;
+  const needing = ps.filter((p) => p.needs).map((p) => p.name);
+  const where = !looks.length && theirs ? (needing.length === 1 ? ', on ' + needing[0] : ', on other panels') : '';
+  const title = n ? (NUMBER_WORDS[n] || String(n)) + (n === 1 ? ' thing needs' : ' things need') + ' a look' + where + '.'
     : catalog && catalog.length && !known.length ? 'Checking\u2026' : 'Everything is fine.';
   const parts = [];
   /* The line is about what the machine is first (1.167.0, decision 286):
@@ -4366,7 +4373,90 @@ export function homeSentence(looks, latest, catalog, people, kinds) {
     else if (names.length === 1 && names[0] === 'You') parts.push('You are home.');
     else parts.push(andList(names) + (names.length === 1 ? ' is home.' : ' are home.'));
   }
+  // The other panels, last: well, or which need a look (their cards say what).
+  if (ps.length && needing.length) parts.push(andList(needing) + (needing.length === 1 ? ' needs' : ' need') + ' a look, below.');
+  else if (ps.length && ps.every((p) => p.answering)) parts.push(ps.length === 1 ? ps[0].name + ' is working too.' : 'The other panels are working too.');
   return { title, line: parts.join(' ') };
+}
+
+/* --- a card for each other panel on Home (1.232.0, the operator's ask of
+ * 25 December: "a card for each other synced panel ... Important is the
+ * version its running and what modules its running. And other important
+ * notifications can show up in the card as well") ---------------------
+ *
+ * homePanelCards joins what Home is given of each panel (homeOthers: its
+ * summary card, live, and a line a job from its own cards) to what it
+ * last said of itself (GET /api/fleet: its version, modules, how long it
+ * has been up, a version waiting there). Each card says what it is, its
+ * version against this one's, what needs a look on it (counted in the
+ * heading: its problems, a version ready), what it does, its modules,
+ * and how to get to it. Not answering is said, in amber, and not counted. */
+export function versionCompare(a, b) {
+  const pa = String(a || '').split('.').map((x) => parseInt(x, 10) || 0);
+  const pb = String(b || '').split('.').map((x) => parseInt(x, 10) || 0);
+  for (let i = 0; i < 3; i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) < (pb[i] || 0) ? -1 : 1;
+  return 0;
+}
+
+// upWords is how long a panel has been up, as the card says it: "12 days".
+export function upWords(sec) {
+  const d = Math.floor(sec / 86400);
+  const h = Math.floor(sec / 3600);
+  const m = Math.max(1, Math.floor(sec / 60));
+  return d >= 1 ? d + (d === 1 ? ' day' : ' days') : h >= 1 ? h + (h === 1 ? ' hour' : ' hours') : m + (m === 1 ? ' minute' : ' minutes');
+}
+
+export function homePanelCards(others, fleet, mine, now = new Date()) {
+  const rows = fleet ? [...(fleet.paired || []).map((r) => ({ ...r, how: r.share === 'accounts' ? 'accounts' : 'paired' })),
+    ...(fleet.seen || []).map((r) => ({ ...r, how: 'through' }))] : [];
+  return (others || []).map((o) => {
+    const r = rows.find((x) => String(x.fingerprint || '').startsWith(o.fp)) || null;
+    const answering = o.state !== 'Not answering' && o.state !== 'Checking';
+    const kinds = machineKinds((r && r.modules) || [])
+      .filter((k) => FLEET_KINDS[k]);
+    const look = FLEET_KINDS[kinds[0]] || ['', 'server', 'orange'];
+    const v = (r && r.version) || '';
+    let versionNote = '';
+    if (!answering) versionNote = 'when last heard';
+    else if (v && mine) {
+      const cmp = versionCompare(v, mine);
+      const [a, b] = [v, mine].map((x) => String(x).split('.').map(Number));
+      versionNote = cmp === 0 ? 'the same as this panel'
+        : cmp < 0 ? (a[0] === b[0] && a[1] === b[1] && b[2] - a[2] === 1 ? 'one behind this panel' : 'older than this panel')
+          : 'newer than this panel';
+    }
+    const notices = [];
+    if (o.state === 'Not answering') {
+      const last = r && r.status && r.status.title;
+      notices.push({ text: 'Not answering' + (r && r.last_seen ? ' since ' + shortTime(r.last_seen, now) : ''),
+        detail: (last ? 'Its last word was: ' + last + '. ' : '') + 'It may be off, or off the network.' });
+    }
+    const problems = o.bad && answering && o.detail ? o.detail.split(' \u00b7 ').filter(Boolean) : [];
+    for (const p of problems) notices.push({ text: p.charAt(0).toUpperCase() + p.slice(1), counts: true });
+    const staged = r && r.staged && answering && (!v || versionCompare(r.staged, v) > 0) ? r.staged : '';
+    const canManage = Boolean(r && r.how === 'accounts' && r.can_manage);
+    if (staged) {
+      notices.push({ text: staged + ' is ready to install', counts: true,
+        detail: canManage ? '' : 'Install it on ' + o.name + ' itself.', install: canManage });
+    }
+    const jobs = answering ? o.jobs.filter((j) => j.icon !== 'alert').map((j) => {
+      const at = j.text.indexOf(' \u00b7 ');
+      return at > 0 ? { head: j.text.slice(0, at), detail: j.text.slice(at + 3), bad: j.bad } : { head: j.text, detail: '', bad: j.bad };
+    }) : [];
+    const foot = [r && r.uptime_sec && answering ? 'Up ' + upWords(r.uptime_sec) : '',
+      r ? (r.how === 'accounts' ? 'Shares accounts' : r.how === 'through' ? 'Through ' + (r.via || 'another panel') : 'Paired') : '']
+      .filter(Boolean).join(' \u00b7 ');
+    return {
+      key: o.key, fp: r ? r.fingerprint : o.fp, name: o.name,
+      what: kinds.map((k) => FLEET_KINDS[k][0]).join(' \u00b7 '),
+      icon: look[1], hue: answering ? look[2] : 'grey',
+      state: answering && !notices.length ? o.state : '',
+      version: v, versionNote, notices, jobs,
+      modules: ((r && r.modules) || []).map((m) => m.name || m.id),
+      foot, canManage: canManage && answering, answering, gone: o.state === 'Not answering',
+      needs: notices.filter((x) => x.counts).length,
+    };
+  });
 }
 
 /* machineKinds is what this machine is, from its modules (1.167.0,
@@ -4557,6 +4647,34 @@ export function homeOthers(catalog, latest) {
   return out;
 }
 
+/* panelCard is one other panel's card on Home (1.232.0): what it is and
+ * how; its version; what needs a look, in amber, with Install where this
+ * panel can take you to it; a line a job; its modules; how it is
+ * reached, and Manage. One alone is drawn wide (.one). */
+function panelCard(p) {
+  const go = (view) => () => switchPanel(p.fp, view);
+  return el('article', { class: 'hnpanel' + (p.notices.length ? ' amber' : '') + (p.answering ? '' : ' quiet'), 'data-key': p.key },
+    el('div', { class: 'hnpwho' },
+      el('div', { class: 'hnphead' },
+        el('span', { class: 'hnpicon k-' + p.hue, 'aria-hidden': 'true' }, glyphSVG(p.icon, 20)),
+        el('span', { class: 'hnpname' }, el('strong', { text: p.name }), p.what ? el('span', { class: 'hnpwhat', text: p.what }) : null)),
+      p.state ? el('span', { class: 'hnpstate', text: p.state }) : null,
+      p.version ? el('span', { class: 'hnpver' }, el('span', { text: 'Version ' + p.version }),
+        p.versionNote ? el('span', { class: 'dim', text: ' \u00b7 ' + p.versionNote }) : null) : null,
+      ...p.notices.map((n) => el('div', { class: 'hnpnote' }, el('span', { class: 'hnpnotetext', text: n.text }),
+        n.detail ? el('span', { class: 'hnpnotedetail', text: n.detail }) : null,
+        n.install ? el('button', { type: 'button', class: 'btn primary', text: 'Install on ' + p.name, onclick: go('maint') }) : null))),
+    p.jobs.length ? el('div', { class: 'hnpjobs' }, el('span', { class: 'hnpsub', text: 'What it does' }),
+      ...p.jobs.map((j) => el('div', { class: 'hnpjob' + (j.bad ? ' amber' : '') }, el('span', { class: 'hnpjobhead', text: j.head }),
+        j.detail ? el('span', { class: 'hnpjobdetail', text: j.detail }) : null))) : null,
+    el('div', { class: 'hnpmods' },
+      p.modules.length ? el('span', { class: 'hnpsub', text: 'Modules' }) : null,
+      p.modules.length ? el('div', { class: 'hnpchips' }, ...p.modules.map((m) => el('span', { class: 'hnpchip', text: m }))) : null,
+      el('div', { class: 'hnpfoot' }, el('span', { class: 'dim', text: p.foot }),
+        p.canManage ? el('button', { type: 'button', class: 'hnplink', text: 'Manage ' + p.name + ' \u203a', onclick: go('home') })
+          : el('a', { class: 'hnplink', href: '#panels', text: p.gone ? 'What to try \u203a' : 'Open in Other panels \u203a' }))));
+}
+
 export async function homeNowView(main) {
   offerProfiles();
   /* Its shape before its figures (1.175.0, the operator's ask): the
@@ -4571,8 +4689,9 @@ export async function homeNowView(main) {
     ...[0, 1, 2, 3].map(() => el('div', { class: 'hntile hnskel', 'aria-hidden': 'true' }, sk('name', 'headline', 'short'))));
   const looks = el('section', { class: 'hnlooks', hidden: true });
   const today = el('section', { class: 'hntoday' }, sk('name', 'line', 'line'));
-  // Other panels (1.202.0, decision 412): Fleet's cards, a line each, under Today.
-  const othersBox = el('section', { class: 'hnothers', hidden: true });
+  /* Other panels: a card each (1.232.0), right under the tiles. Under
+   * Today, a line each, from 1.202.0 (decision 412) until then. */
+  const othersBox = el('section', { class: 'hnothers', hidden: true, 'aria-label': 'Other panels' });
   /* The traffic, on every Home (1.173.0, decisions 312-313): the old
    * Home's chart in the new form, under what wants a look. */
   const trafficBox = el('div', { class: 'hntrafficbox' },
@@ -4585,7 +4704,7 @@ export async function homeNowView(main) {
     clear(line).textContent = unread;
   };
   main.append(el('div', { class: 'hn' },
-    el('header', { class: 'hnhead' }, when, title, helpButton('home'), line), tiles, looks, trafficBox, today, othersBox));
+    el('header', { class: 'hnhead' }, when, title, helpButton('home'), line), tiles, othersBox, looks, trafficBox, today));
 
   let catalog = [];
   const latest = new Map();
@@ -4593,31 +4712,13 @@ export async function homeNowView(main) {
   let people = null;
   let upgrade = null;
   let os = null;
+  let fleetNow = null; // GET /api/fleet?home=1 (1.232.0)
   let es = null;
   let disposed = false;
   let offModules = () => {};
   let onVisible = null;
   let timer = null;
   const drawn = { tiles: null, looks: '', today: null, others: '' }; // null: the skeleton is there
-  let otherOpen = null; // { key, into }: the drawer open on another panel
-  const otherDrawer = (o, into) => {
-    clear(into);
-    if (o.bad && o.detail) into.append(el('p', { class: 'value warn', text: o.detail }));
-    else if (o.detail) into.append(el('p', { class: 'dim', text: o.detail }));
-    for (const g of fleetGlance({ name: o.name }, o.cs)) {
-      into.append(el('h4', { class: 'nssub', text: g.head }), el('div', { class: 'sllist' }, ...g.rows.map((r) =>
-        el('div', { class: 'slrow nsstill' + (r.bad ? ' amber' : '') }, el('span', { class: 'grow' }, el('span', { class: 'slname', text: r.name }),
-          r.hint ? el('span', { class: 'slhint' + (r.bad ? ' amber' : ''), text: r.hint }) : null)))));
-    }
-    const mine = !peer.fp && homePanels && homePanels.peers.find((x) => String(x.fp || '').startsWith(o.fp) && x.manage);
-    const acts = el('div', { class: 'cardacts' });
-    if (mine) {
-      acts.append(el('button', { class: 'btn quiet', type: 'button', text: 'Manage ' + o.name,
-        onclick: () => { closeDrawer(); switchPanel(mine.fp); } }));
-    }
-    into.append(acts, el('p', { class: 'dim' }, el('span', { text: 'More about it, and pairing, in Settings, under ' }),
-      el('a', { href: '#panels', onclick: () => closeDrawer(), text: 'Other panels' }), el('span', { text: '.' })));
-  };
   let traffic = null;     // { key, view }
   let prefsCore = null;
   state.cleanup = () => {
@@ -4634,7 +4735,8 @@ export async function homeNowView(main) {
     if (!ready) return;
     const l = homeLooks(catalog, latest, upgrade, os);
     const kinds = machineKinds(state.modules);
-    const s = homeSentence(l, latest, catalog, people, kinds);
+    const pcards = homePanelCards(homeOthers(catalog, latest), fleetNow, state.server && state.server.version);
+    const s = homeSentence(l, latest, catalog, people, kinds, pcards);
     if (skeleton) {
       // The first paint: every skeleton goes, whether or not there is anything in its place.
       skeleton = false;
@@ -4706,32 +4808,15 @@ export async function homeNowView(main) {
       }
     }
 
-    const o = homeOthers(catalog, latest);
-    const oKey = JSON.stringify(o.map((x) => [x.key, x.name, x.state, x.detail, x.bad, x.jobs]));
+    const oKey = JSON.stringify(pcards);
     if (oKey !== drawn.others) {
       drawn.others = oKey;
       clear(othersBox);
-      othersBox.hidden = !o.length;
-      if (o.length) {
+      othersBox.hidden = !pcards.length;
+      if (pcards.length) {
         othersBox.append(el('div', { class: 'hntodayhead' }, headTitle('Other panels', 'server', 'orange'),
-          el('a', { href: '#panels', text: 'All of them' })));
-        for (const x of o) {
-          const said = x.jobs.length ? x.jobs.map((j) => j.text).join(' \u00b7 ') : x.state;
-          othersBox.append(el('button', { type: 'button', class: 'hnother' + (x.bad ? ' amber' : ''), 'data-key': x.key,
-            onclick: () => openDrawer(x.name, (into) => {
-              otherOpen = { key: x.key, into };
-              otherDrawer(x, into);
-              return () => { otherOpen = null; };
-            }) },
-          el('span', { class: 'hnothername', text: x.name }),
-          el('span', { class: 'grow' + (x.bad ? ' amber' : ''), text: said }),
-          el('span', { class: 'chev', 'aria-hidden': 'true', text: '\u203a' })));
-        }
-      }
-      if (otherOpen) {
-        const now = o.find((x) => x.key === otherOpen.key);
-        if (now) otherDrawer(now, otherOpen.into);
-        else closeDrawer();
+          el('a', { href: '#panels', text: 'All of them' })),
+        el('div', { class: 'hnpanels' + (pcards.length === 1 ? ' one' : '') }, ...pcards.map(panelCard)));
       }
     }
   };
@@ -4777,13 +4862,16 @@ export async function homeNowView(main) {
   // What is not on the cards: the lists, the people, the versions. Again each minute.
   const others = async () => {
     const ask = (path) => api(path).catch(() => null);
-    const [bl, hh, up, osNow] = await Promise.all([
+    const [bl, hh, up, osNow, fl] = await Promise.all([
       can('dns.access') ? ask('/api/blocklists') : null,
       can('core.household.read') ? ask('/api/household') : null,
       can('panel.admin') ? ask('/api/upgrade') : null,
       can('panel.admin') ? ask('/api/os') : null,
+      // The other panels' versions and modules, for their cards (1.232.0).
+      can('core.fleet.read') && !peer.fp ? ask('/api/fleet?home=1') : null,
     ]);
     if (disposed) return;
+    fleetNow = fl;
     lists = bl && Array.isArray(bl.lists) ? bl.lists : null;
     // People only where the panel has some: a house with nobody set up is not "Nobody is home".
     people = hh && Array.isArray(hh.people) && hasPeople ? hh.people : null;
