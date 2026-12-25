@@ -363,7 +363,8 @@ func TestTheShippedReportsOfferWhatPassed(t *testing.T) {
 	t.Setenv("PANEL_TEST_APPS_TRUST", "")
 	// Plex on amd64 only (1.128.4): the media box. (UniFi, 1.193.2, went at 1.219.0.)
 	want := map[string]bool{"jellyfin/arm64": true, "jellyfin/amd64": true, "syncthing/arm64": true, "syncthing/amd64": true,
-		"trek/arm64": true, "trek/amd64": true, "plex/amd64": true}
+		"trek/arm64": true, "trek/amd64": true, "plex/amd64": true,
+		"yuvomi/arm64": true} // Yuvomi on the router, 25 December (1.231.1); amd64 to come
 	for _, a := range All() {
 		for _, arch := range []string{"arm64", "amd64"} {
 			if _, ok := Certified(a, arch); ok != want[a.ID+"/"+arch] {

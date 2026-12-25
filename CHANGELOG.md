@@ -3,6 +3,13 @@
 All notable changes to panel, newest first. Each version lists what was
 added, changed, fixed or removed, and what it needs alongside it.
 
+## 1.231.1 — 25 December 2026
+
+### Changed
+- Yuvomi is offered on arm64 machines, such as the NanoPi and the
+  Raspberry Pi, now that it has passed its tests there. Offering it on
+  amd64 comes after its tests on such a machine.
+
 ## 1.231.0 — 23 December 2026
 
 ### Added
