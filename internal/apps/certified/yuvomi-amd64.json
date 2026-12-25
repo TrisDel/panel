@@ -1,0 +1,45 @@
+{
+  "app": "yuvomi",
+  "version": "2.101.1",
+  "digest": "sha256:9dd5d4a54eecacbfc528b03034e29d5ce080450a661b8fcd419d3eb70881268e",
+  "arch": "amd64",
+  "image": "334efc8777342aae9dd596528468bd2aee8d44e4938631cf4c685b9475a6c325",
+  "panel": "1.231.1",
+  "podman": "5.4.2",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "at": "2026-12-25T08:43:29Z",
+  "passed": true,
+  "checks": [
+    {
+      "name": "Its image is for this machine",
+      "ok": true,
+      "detail": "amd64, image 334efc877734"
+    },
+    {
+      "name": "It starts and answers its health check",
+      "ok": true
+    },
+    {
+      "name": "It starts again after being stopped",
+      "ok": true
+    },
+    {
+      "name": "It starts again after being killed",
+      "ok": true
+    },
+    {
+      "name": "Nothing in it runs as root",
+      "ok": true,
+      "detail": "1 process(es), as uid 65534"
+    },
+    {
+      "name": "It has no capabilities and cannot gain any",
+      "ok": true
+    },
+    {
+      "name": "It listens only on the ports its recipe opens",
+      "ok": true,
+      "detail": "on tcp/3010"
+    }
+  ]
+}

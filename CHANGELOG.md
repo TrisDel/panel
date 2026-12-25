@@ -3,6 +3,12 @@
 All notable changes to panel, newest first. Each version lists what was
 added, changed, fixed or removed, and what it needs alongside it.
 
+## 1.231.2 — 25 December 2026
+
+### Changed
+- Yuvomi is offered on amd64 machines too, now that it has passed its
+  tests there.
+
 ## 1.231.1 — 25 December 2026
 
 ### Changed
