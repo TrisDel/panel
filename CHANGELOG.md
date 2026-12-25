@@ -3,6 +3,19 @@
 All notable changes to panel, newest first. Each version lists what was
 added, changed, fixed or removed, and what it needs alongside it.
 
+## 1.232.1 — 25 December 2026
+
+### Fixed
+- A panel's card on Home goes by the modules it runs. A NAS with the
+  Network module no longer shows an internet line as if it were a router.
+- A router's internet line says "The internet is up", not the check it
+  made, like "Reaching 192.168.1.1:53". The same on Other panels.
+- Free space on another panel's card says "383 GB free", not "383G free".
+
+### Changed
+- The website's pictures show the new Home, with a card for another
+  panel.
+
 ## 1.232.0 — 25 December 2026
 
 ### Changed

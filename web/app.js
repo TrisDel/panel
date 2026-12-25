@@ -4439,7 +4439,10 @@ export function homePanelCards(others, fleet, mine, now = new Date()) {
       notices.push({ text: staged + ' is ready to install', counts: true,
         detail: canManage ? '' : 'Install it on ' + o.name + ' itself.', install: canManage });
     }
-    const jobs = answering ? o.jobs.filter((j) => j.icon !== 'alert').map((j) => {
+    /* By what it runs, as it said (1.232.1): a NAS with the Network module
+     * has an internet card too, and is no router. */
+    const said = r && r.modules && r.modules.length && o.cs && Object.keys(o.cs).length ? fleetJobs({ name: o.name, modules: r.modules, status: { problems: [] } }, o.cs || {}) : o.jobs;
+    const jobs = answering ? said.filter((j) => j.icon !== 'alert').map((j) => {
       const at = j.text.indexOf(' \u00b7 ');
       return at > 0 ? { head: j.text.slice(0, at), detail: j.text.slice(at + 3), bad: j.bad } : { head: j.text, detail: '', bad: j.bad };
     }) : [];
@@ -7214,13 +7217,18 @@ export function fleetJobs(p, cs) {
     out.push({ icon, text: x.card.status.text + (more && !cardBad(x.card) ? more(x.card) : ''), bad: cardBad(x.card) });
   };
   if (kinds.includes('router')) {
-    status('net/internet', 'globe');
+    /* Well, in words (1.232.1): the card's own text is the check it made,
+     * "Reaching 192.168.1.1:53", which says nothing to a person. */
+    const net = cs['net/internet'];
+    if (net && net.card.level === 'good') out.push({ icon: 'globe', text: 'The internet is up', bad: false });
+    else status('net/internet', 'globe');
     const cl = cs['core/clients'];
     const ring = cl && cl.card.gauge && cl.card.gauge.ring;
     // The ring is of those online (homecards.Clients).
     if (ring) out.push({ icon: 'devices', text: ring.center + (ring.center === '1' ? ' device online' : ' devices online'), bad: false });
   }
-  if (kinds.includes('nas')) status('nas/disks', 'data', (c) => (c.facts && c.facts.free ? ' \u00b7 ' + bytes(c.facts.free) + ' free' : ''));
+  // "1.4 TB free", in words as Home's tiles say it (1.232.0; "1.4T free" before).
+  if (kinds.includes('nas')) status('nas/disks', 'data', (c) => (c.facts && c.facts.free ? ' \u00b7 ' + sizeParts(c.facts.free).join(' ') + ' free' : ''));
   if (kinds.includes('apps')) status('apps/apps', 'grid');
   // Something wrong that no job's line says: said too.
   const probs = (p.status && p.status.problems) || [];

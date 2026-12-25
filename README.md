@@ -29,7 +29,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="site/img/home-wide-dark.webp">
-    <img src="site/img/home-wide-light.webp" alt="panel's Home page: everything is fine, the internet speed, storage, apps and today's events">
+    <img src="site/img/home-wide-light.webp" alt="panel's Home page: everything is fine, the internet speed, storage and apps, and a card for another panel">
   </picture>
 </p>
 

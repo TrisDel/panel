@@ -14,6 +14,8 @@ const modules = on.map((id) => Object.assign(man(id), { available: true, enabled
 const iso = (ms) => new Date(ms).toISOString();
 
 const decl = (key, d) => ({ key, module: key.split('/')[0], ...d });
+const GARAGE_FP = '7c41e09ab25d3f68' + '0d9e2b17c6a4f835e1b0d27a9c64f3e8b5a0172d9ce34b6f';
+const GARAGE = 'peer:' + GARAGE_FP.slice(0, 16) + '/';
 const catalog = [
   decl('net/traffic', { id: 'traffic', type: 'chart', title: 'Traffic', default: true, every: 0.5, wide: true, perm: 'net.access',
     ranges: ['1h', '24h', '30d'], history: '/api/net-history', option: { name: 'interface', label: 'Which interface to chart' } }),
@@ -23,6 +25,10 @@ const catalog = [
   decl('nas/shares', { id: 'shares', type: 'list', title: 'Shares', every: 30, perm: 'nas.access' }),
   decl('apps/apps', { id: 'apps', type: 'status', title: 'Apps', every: 30, perm: 'apps.access' }),
   decl('core/activity', { id: 'activity', type: 'list', title: 'Activity', default: true, every: 60, wide: true, perm: 'core.activity.read' }),
+  /* Another panel (1.232.0): garage, a NAS that keeps the backups, sharing
+   * accounts with this one -- its card on Home, under the tiles. */
+  { key: GARAGE + 'panel', module: 'peer', panel: 'garage', id: 'panel', type: 'status', title: 'garage', link: 'panels', default: true, every: 60, perm: 'core.fleet.read' },
+  { key: GARAGE + 'nas/disks', module: 'peer', panel: 'garage', id: 'disks', type: 'status', title: 'garage \u00b7 Disks', every: 60, perm: 'core.fleet.read' },
 ];
 const ago = (min) => iso(NOW - min * 60e3);
 const homeCards = {
@@ -31,6 +37,8 @@ const homeCards = {
   'nas/disks': { type: 'status', level: 'good', status: { text: 'Both disks are well' }, facts: { disks: 2, mirrors: 2, free: 1.32e12, bytes: 1.96e12 } },
   'nas/shares': { type: 'list', level: 'good', facts: { shares: 4, people: 2 }, list: { rows: [{ name: 'Anna', detail: 'Photos' }, { name: 'Ben', detail: 'Films' }] } },
   'apps/apps': { type: 'status', level: 'good', status: { text: '3 running' }, facts: { installed: 3, running: 3 } },
+  [GARAGE + 'panel']: { type: 'status', level: 'good', status: { text: 'Everything is working' } },
+  [GARAGE + 'nas/disks']: { type: 'status', level: 'good', status: { text: 'The disk is well' }, facts: { disks: 1, free: 2.31e12, bytes: 3.6e12 } },
   'core/activity': { type: 'list', level: 'good', list: { rows: [
     { name: 'Anna’s iPhone came home', when: ago(12), link: 'm/net' },
     { name: 'Mila paused by the schedule until 7:00', when: ago(48), link: 'household' },
@@ -177,7 +185,12 @@ function api(p, url, method, which) {
   if (p === '/api/blocklists') return { lists: [{ id: 'ads', name: 'Ads and trackers', enabled: true, names: 184213 }] };
   if (p === '/api/upgrade') return { version: VERSION, latest: VERSION, state: 'idle' };
   if (p === '/api/os') return { last: { ok: true } };
-  if (p === '/api/fleet') return { self: { name: 'panel' }, paired: [] };
+  if (p === '/api/fleet') {
+    return { self: { name: 'panel', version: VERSION }, seen: [], found: [], paired: [{ fingerprint: GARAGE_FP, short: GARAGE_FP.slice(0, 16), name: 'garage',
+      address: '192.168.1.20:8443', version: VERSION, share: 'accounts', can_share: true, can_manage: true, online: true, last_seen: iso(NOW),
+      uptime_sec: 86400 * 23, status: { level: 'good', title: 'Everything is working' },
+      modules: [{ id: 'nas', name: 'NAS' }, { id: 'backup', name: 'Backups' }, { id: 'vpn', name: 'VPN' }] }] };
+  }
   if (p === '/api/machine') return {};
   if (p === '/api/prefs/core') return { body: null };
   if (/\/pending$/.test(p)) return { pending: false };

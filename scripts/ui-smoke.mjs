@@ -9610,6 +9610,18 @@ try {
       problems.push('office: ' + JSON.stringify(many[0]));
     }
     if (many[1].needs || many[1].gone || many[1].notices.length) problems.push('a panel still being checked: ' + JSON.stringify(many[1]));
+    /* A NAS with the Network module has an internet card, and is no
+     * router (1.232.1): its card says its disks, not "Reaching ...:53". */
+    const nasNet = app.homePanelCards([{ key: 'm', fp: 'cccccccccccccccc', name: 'media', state: 'Everything is working', bad: false, detail: '',
+      jobs: [], cs: { 'net/internet': { entry: {}, card: { level: 'good', status: { text: 'Reaching 192.168.10.1:53' } } },
+        'nas/disks': { entry: {}, card: { level: 'good', status: { text: '1 disk, all well' }, facts: { free: 383e9 } } } } }],
+    { paired: [{ fingerprint: 'c'.repeat(64), share: 'accounts', version: '1.232.0', modules: [{ id: 'net', name: 'Network' }, { id: 'nas', name: 'NAS' }] }] }, '1.232.0');
+    const nj = nasNet[0].jobs.map((j) => j.head + (j.detail ? ' / ' + j.detail : '')).join(' | ');
+    if (nj !== '1 disk, all well / 357 GB free') problems.push('a NAS with Network: ' + nj);
+    const router = app.homePanelCards([{ key: 'r', fp: 'dddddddddddddddd', name: 'router', state: 'Everything is working', bad: false, detail: '',
+      jobs: [], cs: { 'net/internet': { entry: {}, card: { level: 'good', status: { text: 'Reaching 192.168.1.1:53' } } } } }],
+    { paired: [{ fingerprint: 'd'.repeat(64), share: 'accounts', version: '1.232.0', modules: [{ id: 'router', name: 'Router' }] }] }, '1.232.0');
+    if (router[0].jobs.map((j) => j.head).join() !== 'The internet is up') problems.push('a router\u2019s internet: ' + JSON.stringify(router[0].jobs));
     const fine = app.homeSentence([], new Map(), [], null, ['router'], [{ name: 'nuc', needs: 0, answering: true }]);
     if (fine.title !== 'Everything is fine.' || !/nuc is working too\./.test(fine.line)) problems.push('all well: ' + JSON.stringify(fine));
     const both = app.homeSentence([{}], new Map(), [], null, ['router'], [{ name: 'nuc', needs: 1, answering: true }, { name: 'office', needs: 1, answering: true }]);
@@ -11984,7 +11996,7 @@ try {
       'core/activity': { type: 'list', level: 'good', list: { rows: [{ name: 'anna signed in' }] } },
       'dns/dns': { type: 'number', level: 'good', number: { value: 18.44, decimals: 1, unit: '%', caption: 'blocked', figures: [{ label: 'queries', value: '41' }] } },
       'peer:bbbbbbbbbbbbbbbb/panel': { type: 'status', level: 'good', status: { text: 'Everything is working' } },
-      'peer:bbbbbbbbbbbbbbbb/nas/disks': { type: 'status', level: 'good', facts: { free: 1.2 * TB }, status: { text: '1 disk, all well', rows: [{ name: 'disk1', detail: 'Mirrored \u00b7 1.2T free of 2T' }, { name: 'stick', detail: 'nearly full', level: 'warn' }] } },
+      'peer:bbbbbbbbbbbbbbbb/nas/disks': { type: 'status', level: 'good', facts: { free: 1.2 * TB }, status: { text: '1 disk, all well', rows: [{ name: 'disk1', detail: 'Mirrored \u00b7 1.2 TB free of 2T' }, { name: 'stick', detail: 'nearly full', level: 'warn' }] } },
       'peer:bbbbbbbbbbbbbbbb/nas/shares': { type: 'list', level: 'good', list: { rows: [1, 2, 3, 4, 5, 6].map((i) => (i === 5 ? { name: 'p5', hint: 'on 5' } : { name: 'p' + i, detail: 'on ' + i })) } },
       'peer:eeeeeeeeeeeeeeee/nas/disks': { type: 'status', level: 'good', status: { text: '2 disks, all well' } },
       'peer:bbbbbbbbbbbbbbbb/apps/apps': { type: 'status', level: 'good', status: { text: '1 of 1 apps running', detail: '1 with an update' } },
@@ -12007,12 +12019,12 @@ try {
   // The lines.
   const J = (p, h) => app.fleetJobs(p, app.fleetCardsOf(h || home, p)).map((j) => j.icon + ':' + j.text + (j.bad ? ':bad' : '')).join(' / ');
   for (const [got, want] of [
-    [J(router), 'globe:Reaching 1.1.1.1 / devices:23 devices online'],
-    [J(media), 'data:1 disk, all well \u00b7 1.2T free / grid:1 of 1 apps running'],
-    [J({ ...media, modules: [{ id: 'nas' }] }), 'data:1 disk, all well \u00b7 1.2T free'],
+    [J(router), 'globe:The internet is up / devices:23 devices online'],
+    [J(media), 'data:1 disk, all well \u00b7 1.2 TB free / grid:1 of 1 apps running'],
+    [J({ ...media, modules: [{ id: 'nas' }] }), 'data:1 disk, all well \u00b7 1.2 TB free'],
     [J({ ...media, modules: [] }), ''],
     [J({ ...media, modules: [], status: { level: 'bad', problems: ['Memory is nearly full'] } }), ''],
-    [J({ ...media, status: { level: 'bad', problems: ['Memory is nearly full', 'x'] } }), 'data:1 disk, all well \u00b7 1.2T free / grid:1 of 1 apps running / alert:Memory is nearly full:bad'],
+    [J({ ...media, status: { level: 'bad', problems: ['Memory is nearly full', 'x'] } }), 'data:1 disk, all well \u00b7 1.2 TB free / grid:1 of 1 apps running / alert:Memory is nearly full:bad'],
   ]) if (got !== want) problems.push('lines: ' + got + ', not ' + want);
   const h2 = mkHome();
   h2.cards['net/internet'] = { type: 'status', level: 'bad', status: { text: 'Cannot reach 1.1.1.1' } };
@@ -12030,7 +12042,7 @@ try {
   const G = (p, h) => app.fleetGlance(p, app.fleetCardsOf(h || home, p)).map((g) => g.head + '[' + g.rows.map((r) => r.name + (r.hint ? '=' + r.hint : '') + (r.bad ? '!' : '')).join(';') + ']').join(' ');
   for (const [got, want] of [
     [G(router), 'Internet[Reaching 1.1.1.1] Clients[23 online=Online 23 \u00b7 Offline 2] DNS[18.4% blocked=queries 41]'],
-    [G(media), 'Disks[disk1=Mirrored \u00b7 1.2T free of 2T;stick=nearly full!] Shares in use[p1=on 1;p2=on 2;p3=on 3;p4=on 4;p5=on 5] Apps[1 of 1 apps running=1 with an update]'],
+    [G(media), 'Disks[disk1=Mirrored \u00b7 1.2 TB free of 2T;stick=nearly full!] Shares in use[p1=on 1;p2=on 2;p3=on 3;p4=on 4;p5=on 5] Apps[1 of 1 apps running=1 with an update]'],
     [G(media, h2), 'Disks[Stick is nearly full!] Shares in use[p1=on 1;p2=on 2;p3=on 3;p4=on 4;p5=on 5]'],
   ]) if (got !== want) problems.push('look: ' + got + ', not ' + want);
 
@@ -12064,8 +12076,8 @@ try {
     await tick();
     const card = (fp) => walk(main).find((n) => /\bfleetcard\b/.test(cls(n)) && n.attrs['data-fp'] === fp);
     const lines = (fp) => walk(card(fp)).filter((n) => /\bfleetstate\b/.test(cls(n))).map((n) => walk(n).map((k) => k.textContent || '').join('') + (/\bbad\b/.test(cls(n)) ? '!' : '')).join(' / ');
-    if (lines('bbbbbbbbbbbbbbbb00') !== '1 disk, all well \u00b7 1.2T free / 1 of 1 apps running') problems.push('media\u2019s card: ' + lines('bbbbbbbbbbbbbbbb00'));
-    if (lines('aaaaaaaaaaaaaaaa00') !== 'Reaching 1.1.1.1 / 23 devices online') problems.push('this panel\u2019s card: ' + lines('aaaaaaaaaaaaaaaa00'));
+    if (lines('bbbbbbbbbbbbbbbb00') !== '1 disk, all well \u00b7 1.2 TB free / 1 of 1 apps running') problems.push('media\u2019s card: ' + lines('bbbbbbbbbbbbbbbb00'));
+    if (lines('aaaaaaaaaaaaaaaa00') !== 'The internet is up / 23 devices online') problems.push('this panel\u2019s card: ' + lines('aaaaaaaaaaaaaaaa00'));
     if (!/^Not heard from yet$|^Not answering/.test(lines('eeeeeeeeeeeeeeee00'))) problems.push('one not answering: ' + lines('eeeeeeeeeeeeeeee00'));
     await press(card('eeeeeeeeeeeeeeee00'));
     await tick();
@@ -12083,7 +12095,7 @@ try {
     if (pw) pw.value = 'typed';
     hs.on['home.cards.core.fleet.read']({ data: JSON.stringify({ data: { cards: { 'peer:bbbbbbbbbbbbbbbb/apps/apps': { type: 'status', level: 'warn', status: { text: 'Not answering: Jellyfin', rows: [{ name: 'Jellyfin', detail: 'not answering', level: 'warn' }] } } } } }) });
     await tick(300);
-    if (lines('bbbbbbbbbbbbbbbb00') !== '1 disk, all well \u00b7 1.2T free / Not answering: Jellyfin!') problems.push('the card, changed: ' + lines('bbbbbbbbbbbbbbbb00'));
+    if (lines('bbbbbbbbbbbbbbbb00') !== '1 disk, all well \u00b7 1.2 TB free / Not answering: Jellyfin!') problems.push('the card, changed: ' + lines('bbbbbbbbbbbbbbbb00'));
     d = document.querySelector('.drawer-body');
     if (!/Jellyfin \| not answering/.test(texts(d))) problems.push('the drawer, changed: ' + texts(d).slice(0, 400));
     if (pw && (!walk(d).includes(pw) || pw.value !== 'typed')) problems.push('what was typed was taken away');
